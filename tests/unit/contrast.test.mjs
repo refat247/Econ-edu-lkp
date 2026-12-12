@@ -1,4 +1,4 @@
-// Writer: Claude · model claude-opus-5-5 · 2026-12-12 23:57 Asia/Dhaka
+// Writer: Claude · model claude-opus-5-5 · 2026-12-12 23:55 Asia/Dhaka (corrected clock)
 // Reason: P5 check — every text/background colour pair in app.css (light and dark) meets WCAG AA 4.5:1,
 // and the font files the CSS points to exist in public/fonts.
 import { readFileSync, existsSync } from 'node:fs';

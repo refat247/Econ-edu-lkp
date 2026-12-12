@@ -60,7 +60,7 @@ test('links page shows only published https links that open in a new tab', async
   expect(c.reads).toBe(1);
 });
 
-// P5 (Writer: Claude · claude-opus-5-5 · 2026-12-12 23:58 Asia/Dhaka): the Bangla font comes from this site, not Google Fonts,
+// P5 (Writer: Claude · claude-opus-5-5 · 2026-12-12 23:55 Asia/Dhaka, corrected clock): the Bangla font comes from this site, not Google Fonts,
 // and the dark theme keeps the page readable at phone size.
 test('Bangla font is self-hosted and used for Bangla text', async ({ page }) => {
   const fontHosts = [];
