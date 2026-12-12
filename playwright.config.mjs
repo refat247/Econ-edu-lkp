@@ -1,4 +1,4 @@
-// Writer: Claude · model claude-opus-5-5 · 2026-12-12 23:58 Asia/Dhaka · Reason: e2e config (phone size 360×740); admin runs after student
+// Writer: Claude · model claude-opus-5-5 · 2026-12-12 23:50 Asia/Dhaka (corrected clock) · Reason: e2e config (phone size 360×740); admin runs after student
 import { defineConfig } from '@playwright/test';
 const executablePath = process.env.CHROMIUM_PATH || undefined; // set when the Playwright browser download is unavailable
 const use = {

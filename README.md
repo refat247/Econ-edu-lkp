@@ -27,7 +27,7 @@ Java 21+ আর Node 22 লাগে। `demo-` project id মানে কো�
 `npm run test:e2e` — emulator চালু করে synthetic seed দেয়, তারপর Playwright দিয়ে login → পরীক্ষা → জমা → ফল দেখা পরীক্ষা করে।
 Playwright-এর নিজস্ব browser download না হলে অন্য Chromium-এর path দিন: `CHROMIUM_PATH=/path/to/chromium npm run test:e2e`।
 
-## P3 ও P4 (Writer: Claude · claude-opus-5-5 · 2026-12-13 00:05 Asia/Dhaka)
+## P3 ও P4 (Writer: Claude · claude-opus-5-5 · 2026-12-12 23:51 Asia/Dhaka)
 - **P3 public:** `index.html`, `articles.html`, `article.html?id=…`, `links.html` — login ছাড়া। তালিকা = ১টি read (`siteIndex`), একটি লেখা = ১টি read। লেখা নিরাপদ Markdown-এ দেখায় (script ঢোকানো যায় না); শুধু https link দেখায়।
 - **P4 শিক্ষকের page:** `admin.html` — ছাত্র অনুমোদন, টাকা জমা লেখা (paidUntil বাড়ে; transaction ID-র শুধু শেষ ৪ সংখ্যা), লেখা/লিংক প্রকাশ (public index নিজে আবার লেখে), পরীক্ষা ও প্রশ্ন বানানো, শেষ হওয়া পরীক্ষার নম্বর দিয়ে ফল প্রকাশ।
 - Test: `npm test` (unit + rules + data scan) আর `npm run test:e2e` (public → student → admin ক্রমে)।

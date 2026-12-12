@@ -50,7 +50,7 @@ summary { cursor: pointer; min-height: 32px; }
 .prose a, .card a { overflow-wrap: anywhere; }
 .badge.yt { background: #fbeaea; color: var(--bad); }
 .foot { max-width: 680px; margin: 24px auto; padding: 0 16px; font-size: 14px; }
-/* P4 (Writer: Claude · claude-opus-5-5 · 2026-12-12 23:55 Asia/Dhaka): teacher page forms */
+/* P4 (Writer: Claude · claude-opus-5-5 · 2026-12-12 23:50 Asia/Dhaka (corrected clock)): teacher page forms */
 select, textarea, input[type=datetime-local], input[inputmode] { font: inherit; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; max-width: 100%; }
 textarea { width: 100%; }
 fieldset { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin: 0; min-width: 0; }

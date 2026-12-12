@@ -1,4 +1,4 @@
-// Writer: Claude · model claude-opus-5-5 · 2026-12-12 23:58 Asia/Dhaka
+// Writer: Claude · model claude-opus-5-5 · 2026-12-12 23:50 Asia/Dhaka (corrected clock)
 // Reason: P4 US3 acceptance on the emulator: teacher approves + records payment (paidUntil grows), publishes
 // an article and a link, makes an exam with questions, releases results; non-admin is refused.
 // Runs after the student project (it releases ex-closed, which the student tests expect unreleased).

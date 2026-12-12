@@ -1,4 +1,4 @@
-// Writer: Claude · model claude-opus-5-5 · 2026-12-12 23:58 Asia/Dhaka · Reason: shared e2e checks (no console/CSP errors, no sideways scroll at 360px, screenshots) and login
+// Writer: Claude · model claude-opus-5-5 · 2026-12-12 23:50 Asia/Dhaka (corrected clock) · Reason: shared e2e checks (no console/CSP errors, no sideways scroll at 360px, screenshots) and login
 import { test as base, expect } from '@playwright/test';
 
 export const PW = 'synthetic-only-123'; // synthetic emulator users only

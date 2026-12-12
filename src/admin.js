@@ -1,4 +1,4 @@
-// Writer: Claude · model claude-opus-5-5 · 2026-12-12 23:52 Asia/Dhaka
+// Writer: Claude · model claude-opus-5-5 · 2026-12-12 23:50 Asia/Dhaka (corrected clock)
 // Reason: P4 teacher (admin) page: approve students, record payments (sets paidUntil), write articles/links
 // (rebuilds the public index), make exams with questions and answer key, grade and release results.
 // Every write is also checked by firestore.rules (isAdmin); this page is only the convenient front.
