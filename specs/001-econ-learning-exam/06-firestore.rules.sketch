@@ -1,0 +1,98 @@
+// Writer: Claude · model claude-opus-5-5 · 2026-12-12 23:25 Asia/Dhaka (corrected clock)
+// Reason: SECURITY RULES SKETCH v0.1 for ECON-EDU-LKP spec. UNTESTED. NOT FOR DEPLOY.
+// Must be validated with @firebase/rules-unit-testing on the emulator (Phase 1) before any use.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function me() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function isAdmin() { return signedIn() && me().role == 'admin'; }
+    function isStudent() { return signedIn() && me().role == 'student'; }
+    function isPaid() { return isStudent() && me().paidUntil != null && me().paidUntil > request.time; }
+    function onlyChanged(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      // self-create only as pending, cannot set privileged fields
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.role == 'pending'
+        && request.resource.data.keys().hasOnly(['displayName','email','role','createdAt'])
+        && request.resource.data.createdAt == request.time;
+      allow update: if isAdmin()
+        || (request.auth.uid == uid && onlyChanged(['displayName']));
+      allow delete: if isAdmin();
+    }
+
+    match /batches/{id}   { allow read: if signedIn(); allow write: if isAdmin(); }
+    match /payments/{id}  {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if isAdmin();
+    }
+
+    match /articles/{id}  {
+      allow read: if resource.data.status == 'published' || isAdmin();
+      allow write: if isAdmin();
+    }
+    match /links/{id}     {
+      allow read: if resource.data.status == 'published' || isAdmin();
+      allow write: if isAdmin();
+    }
+    match /siteIndex/{name} { allow read: if true; allow write: if isAdmin(); }
+
+    match /exams/{examId} {
+      function exam() { return get(/databases/$(database)/documents/exams/$(examId)).data; }
+      function inBatch() { return me().batchId in exam().batchIds; }
+
+      allow read: if isAdmin() || (isStudent() && me().batchId in resource.data.batchIds);
+      allow write: if isAdmin();
+
+      match /questions/{qId} {
+        allow read: if isAdmin()
+          || (isPaid() && inBatch() && exam().startAt <= request.time && request.time <= exam().endAt)
+          || (isStudent() && inBatch() && exam().status == 'released');
+        allow write: if isAdmin();
+      }
+    }
+
+    match /examKeys/{examId} {
+      allow read: if isAdmin()
+        || (isStudent()
+            && get(/databases/$(database)/documents/exams/$(examId)).data.status == 'released'
+            && exists(/databases/$(database)/documents/attempts/$(examId + '_' + request.auth.uid)));
+      allow write: if isAdmin();
+    }
+
+    match /attempts/{attemptId} {
+      function examOf(id) { return get(/databases/$(database)/documents/exams/$(id)).data; }
+
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+
+      // start: paid, in batch, inside window, deterministic id => one attempt only
+      allow create: if isPaid()
+        && attemptId == request.resource.data.examId + '_' + request.auth.uid
+        && request.resource.data.uid == request.auth.uid
+        && me().batchId in examOf(request.resource.data.examId).batchIds
+        && examOf(request.resource.data.examId).startAt <= request.time
+        && request.time <= examOf(request.resource.data.examId).endAt
+        && request.resource.data.status == 'in_progress'
+        && request.resource.data.startedAt == request.time
+        && request.resource.data.keys().hasOnly(['examId','uid','status','startedAt','answers']);
+
+      // autosave / submit by owner, before deadline, no score fields
+      allow update: if signedIn() && resource.data.uid == request.auth.uid
+        && resource.data.status == 'in_progress'
+        && request.time <= resource.data.startedAt + duration.value(examOf(resource.data.examId).durationMin * 60 + 60, 's')
+        && request.time <= examOf(resource.data.examId).endAt + duration.value(60, 's')
+        && onlyChanged(['answers','status','submittedAt'])
+        && (request.resource.data.status == 'in_progress'
+            || (request.resource.data.status == 'submitted' && request.resource.data.submittedAt == request.time))
+        // admin grading on release
+        || (isAdmin() && onlyChanged(['score','correctCount','gradedAt']));
+
+      allow delete: if isAdmin();
+    }
+  }
+}
+// Open items for Phase 1: answers map size/shape validation; get() call budget (max 10 per rule eval);
+// admin custom claim instead of get() for cheaper reads; paid-at-start rule for exams that cross paidUntil.

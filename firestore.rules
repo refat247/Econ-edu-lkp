@@ -1,0 +1,142 @@
+// Writer: Claude · model claude-opus-5-5 · 2026-12-12 23:25 Asia/Dhaka (corrected clock)
+// Reason: ECON-EDU-LKP P1 Firestore security rules (from spec v0.2 rules sketch).
+// Status: emulator-tested only (tests/rules). Synthetic data only. Not deployed anywhere.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- helpers ----------
+    function signedIn() { return request.auth != null; }
+    function userPath(uid) { return /databases/$(database)/documents/users/$(uid); }
+    function me() { return get(userPath(request.auth.uid)).data; }
+    function hasProfile() { return signedIn() && exists(userPath(request.auth.uid)); }
+    function isAdmin() { return hasProfile() && me().role == 'admin'; }
+    function isStudent() { return hasProfile() && me().role == 'student'; }
+    function isPaid() {
+      return isStudent()
+        && me().get('paidUntil', null) is timestamp
+        && me().paidUntil > request.time;
+    }
+    function examDoc(examId) { return get(/databases/$(database)/documents/exams/$(examId)).data; }
+    function inBatchOf(e) { return me().get('batchId', '') in e.batchIds; }
+    function changedOnly(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+
+    // ---------- users ----------
+    match /users/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      // First login: self-create as 'pending' only; no level/batch/paidUntil.
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['displayName', 'email', 'role', 'createdAt'])
+        && request.resource.data.role == 'pending'
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() <= 80
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.createdAt == request.time;
+      allow update: if isAdmin()
+        || (signedIn() && request.auth.uid == uid
+            && changedOnly(['displayName'])
+            && request.resource.data.displayName is string
+            && request.resource.data.displayName.size() <= 80);
+      allow delete: if isAdmin();
+    }
+
+    match /batches/{batchId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    match /payments/{paymentId} {
+      allow get: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      // a student may list only with where('uid','==',myUid)
+      allow list: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if isAdmin();
+    }
+
+    // ---------- public content ----------
+    match /articles/{articleId} {
+      allow read: if resource.data.status == 'published' || isAdmin();
+      allow write: if isAdmin();
+    }
+    match /links/{linkId} {
+      allow read: if resource.data.status == 'published' || isAdmin();
+      allow write: if isAdmin();
+    }
+    match /siteIndex/{name} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ---------- exams ----------
+    match /exams/{examId} {
+      // Students see non-draft exams of their own batch (paid or not, to show "access off").
+      allow read: if isAdmin()
+        || (isStudent() && resource.data.status != 'draft' && inBatchOf(resource.data));
+      allow write: if isAdmin();
+
+      match /questions/{qId} {
+        allow read: if isAdmin()
+          || (isPaid() && inBatchOf(examDoc(examId))
+              && examDoc(examId).status == 'scheduled'
+              && examDoc(examId).startAt <= request.time
+              && request.time <= examDoc(examId).endAt)
+          || (isStudent() && inBatchOf(examDoc(examId))
+              && examDoc(examId).status == 'released');
+        allow write: if isAdmin();
+      }
+    }
+
+    // Answer key: never before release; after release only to students who attempted.
+    match /examKeys/{examId} {
+      allow read: if isAdmin()
+        || (isStudent()
+            && examDoc(examId).status == 'released'
+            && exists(/databases/$(database)/documents/attempts/$(examId + '_' + request.auth.uid)));
+      allow write: if isAdmin();
+    }
+
+    // ---------- attempts: id = examId_uid, one per student per exam ----------
+    match /attempts/{attemptId} {
+      allow get: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow list: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+
+      allow create: if isPaid()
+        && request.resource.data.keys().hasOnly(['examId', 'uid', 'status', 'startedAt', 'answers'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.examId is string
+        && attemptId == request.resource.data.examId + '_' + request.auth.uid
+        && inBatchOf(examDoc(request.resource.data.examId))
+        && examDoc(request.resource.data.examId).status == 'scheduled'
+        && examDoc(request.resource.data.examId).startAt <= request.time
+        && request.time <= examDoc(request.resource.data.examId).endAt
+        && request.resource.data.status == 'in_progress'
+        && request.resource.data.startedAt == request.time
+        && request.resource.data.answers is map
+        && request.resource.data.answers.size() == 0;
+
+      // Owner: autosave or submit while in progress, before the deadline (+60s grace).
+      // Paid status is checked only at start, so an exam that crosses paidUntil can finish.
+      allow update: if (
+          signedIn() && resource.data.uid == request.auth.uid
+          && resource.data.status == 'in_progress'
+          && request.time <= resource.data.startedAt
+               + duration.value(examDoc(resource.data.examId).durationMin * 60 + 60, 's')
+          && request.time <= examDoc(resource.data.examId).endAt + duration.value(60, 's')
+          && request.resource.data.answers is map
+          && request.resource.data.answers.size() <= examDoc(resource.data.examId).questionCount
+          && (
+               (request.resource.data.status == 'in_progress' && changedOnly(['answers']))
+            || (request.resource.data.status == 'submitted'
+                && changedOnly(['answers', 'status', 'submittedAt'])
+                && request.resource.data.submittedAt == request.time)
+          )
+        )
+        // Admin grades on release (browser-side grading; Spark has no Functions).
+        || (isAdmin() && changedOnly(['score', 'correctCount', 'gradedAt']));
+
+      allow delete: if isAdmin();
+    }
+  }
+}

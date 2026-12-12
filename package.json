@@ -1,0 +1,23 @@
+{
+  "name": "econ-edu-lkp",
+  "version": "0.1.0",
+  "description": "Bangla economics learning site + paid MCQ exams on Firebase Spark (synthetic data only)",
+  "scripts": {
+    "test:unit": "vitest run tests/unit",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-econ-lkp \"vitest run tests/rules\"",
+    "test": "npm run test:unit && npm run test:rules && npm run check:data",
+    "check:data": "node scripts/check-no-real-data.mjs",
+    "emulators": "firebase emulators:start --project demo-econ-lkp",
+    "seed": "firebase emulators:exec --only firestore,auth --project demo-econ-lkp \"node seed/seed.mjs\""
+  },
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.2",
+    "firebase": "^12.19.0",
+    "firebase-admin": "^14.6.0",
+    "firebase-tools": "^15.39.0",
+    "vitest": "^5.1.2"
+  },
+  "private": true,
+  "type": "module"
+}
