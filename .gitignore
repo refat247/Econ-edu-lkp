@@ -8,3 +8,5 @@ public/assets/*.js
 public/assets/*.map
 test-results/
 playwright-report/
+demo-shots/
+demo-page/
