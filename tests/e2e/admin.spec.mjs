@@ -26,10 +26,11 @@ test('teacher approves a pending student and records a payment; the student gets
   await row.locator('input[name=amount]').fill('500');
   await row.locator('input[name=ref]').fill('12345678'); // the box keeps only 4 characters
   await expect(row.locator('input[name=ref]')).toHaveValue('1234');
-  await row.locator('input[name=ref]').fill('AB12');
+  await row.locator('input[name=ref]').fill('a#1!');
   await row.getByRole('button', { name: 'জমা লিখুন' }).click();
-  await expect(page.locator('#status')).toContainText('শেষ ৪ সংখ্যা');
-  await row.locator('input[name=ref]').fill('1234');
+  await expect(page.locator('#status')).toContainText('শেষ ৪টি অক্ষর বা সংখ্যা');
+  // P6 F5: bKash/Nagad TrxIDs have letters; lowercase is saved in capitals.
+  await row.locator('input[name=ref]').fill('2h1l');
   await row.getByRole('button', { name: 'জমা লিখুন' }).click();
   await expect(page.locator('#status')).toContainText('access চলবে');
   await expect(page.locator('#student-list [data-user="student17"]')).toContainText('access চালু');

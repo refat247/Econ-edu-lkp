@@ -18,6 +18,7 @@ async function main() {
   if (profile.role === 'pending') {
     $('#notice').textContent = 'আপনার account শিক্ষকের অনুমোদনের অপেক্ষায় আছে। অনুমোদন হলে এখানে পরীক্ষা দেখা যাবে।';
     $('#notice').hidden = false;
+    list.replaceChildren(); // P6 F11: no endless "লোড হচ্ছে…" under the notice
     return;
   }
   if (profile.role === 'admin') {

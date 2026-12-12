@@ -37,3 +37,12 @@ Playwright-এর নিজস্ব browser download না হলে অন্
 - এক রঙের palette, light ও dark দুই mode; প্রতিটি লেখা-পটভূমি জোড়া WCAG AA 4.5:1 পার করে (`tests/unit/contrast.test.mjs`)।
 - Keyboard focus ring, 44px-এর বড় চাপার জায়গা, বাছাই করা উত্তর রঙ দিয়ে বোঝা যায়।
 - Test (self-check): unit 53/53, rules 56/56, data scan 0, e2e 18/18 (360×740)।
+
+## P6 — independent review fixes (Writer: Claude · claude-opus-5-5 · 2026-12-13 00:50 Asia/Dhaka)
+
+Reviewer: Gemini (run by the owner), verdict PASS-WITH-FIXES, findings F1–F12. Each finding was checked against the code first.
+
+- **Fixed:** F1/F4 live questions open only to the student's own running attempt (no reading before starting; a student whose paid month ends mid-exam can still reload); F2 no answer change after release or grading, and the teacher's release button appears only after end + 60 s and locks while running; F3 composite index for the student exam list; F5 last 4 TrxID characters may be letters (saved in capitals); F6 login `next` accepts pages with or without `.html`; F7 month-end clamp on the Dhaka calendar, exam times pinned to Dhaka, server clock also after a reload; F8 grading ignores inherited names; F9 answers also kept on the phone until submit; F10 months 1–12; F11 44 px tap targets, green "ok" status, no endless "loading" for pending users; F12 payments keep a fixed field list, released questions only for attempters, attempt id check by pattern.
+- **Deferred (new feature, not a defect):** F10c edit a student's batch and view payment history on the teacher page.
+- **Tests (self-check):** unit 69/69, rules 66/66 (10 new), data scan 0 findings, browser 19/19 at 360×740. Mutation check: removing the new F1 and F2 rule lines makes 5 rules tests fail.
+- Still emulator only. No Firebase project, no deploy.

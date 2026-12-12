@@ -7,22 +7,47 @@ const bn = (n) => String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮�
 const toMs = (v) => (v == null ? null : typeof v.toDate === 'function' ? v.toDate().getTime() : v instanceof Date ? v.getTime() : Number(v));
 
 // New payment: access continues from the later of "now" and the current paidUntil, for whole calendar months.
+// P6 F7 (Claude · claude-opus-5-5 · 2026-12-13 00:44 Asia/Dhaka): months are counted on the Dhaka calendar
+// (UTC+6, no daylight saving) and the day is clamped to the month's last day, so 31 Jan + 1 month = 28/29 Feb, not 3 March.
+const DHAKA_MS = 6 * 60 * 60 * 1000;
+export function addMonthsDhaka(ms, m) {
+  const d = new Date(ms + DHAKA_MS); // read the UTC fields as Dhaka wall-clock time
+  const y = d.getUTCFullYear();
+  const mon = d.getUTCMonth() + m;
+  const lastDay = new Date(Date.UTC(y, mon + 1, 0)).getUTCDate();
+  const day = Math.min(d.getUTCDate(), lastDay);
+  return Date.UTC(y, mon, day, d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds(), d.getUTCMilliseconds()) - DHAKA_MS;
+}
+// P6 F7: the teacher's exam times are always Dhaka time, even if the phone or laptop is set to another zone.
+const pad2 = (n) => String(n).padStart(2, '0');
+export function toDhakaInput(d) {
+  if (!d) return '';
+  const x = new Date(d.getTime() + DHAKA_MS);
+  return `${x.getUTCFullYear()}-${pad2(x.getUTCMonth() + 1)}-${pad2(x.getUTCDate())}T${pad2(x.getUTCHours())}:${pad2(x.getUTCMinutes())}`;
+}
+export function fromDhakaInput(v) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(String(v || ''));
+  return m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) - DHAKA_MS) : null;
+}
+// P6 F2: results may be released only after the exam's end + the same 60 s grace the rules give students.
+export const GRACE_MS = 60 * 1000;
+export const canReleaseAt = (exam, now) => exam.status === 'scheduled' && toMs(exam.endAt) + GRACE_MS <= toMs(now);
 export function extendPaid(currentPaidUntil, now, months) {
   const m = Math.trunc(Number(months));
   if (!(m >= 1 && m <= 12)) throw new Error('months must be 1–12');
   const cur = toMs(currentPaidUntil);
-  const from = new Date(cur && cur > toMs(now) ? cur : toMs(now));
-  const to = new Date(from);
-  to.setMonth(to.getMonth() + m);
-  return { coversFrom: from, coversTo: to };
+  const fromMs = cur && cur > toMs(now) ? cur : toMs(now);
+  return { coversFrom: new Date(fromMs), coversTo: new Date(addMonthsDhaka(fromMs, m)) };
 }
 
-// Payment form check. Only the last 4 digits of a transaction id are kept (no full TrxID in the database).
+// Payment form check. Only the last 4 characters of a transaction id are kept (no full TrxID in the database).
+// P6 F5: bKash/Nagad TrxIDs mix capital letters and digits, so A–Z and 0–9 are allowed (stored in capitals).
+export const normRef = (v) => String(v || '').trim().toUpperCase();
 export function checkPayment({ amountBDT, method, refLast4, months }) {
   const errs = [];
   if (!(Number.isInteger(amountBDT) && amountBDT > 0 && amountBDT <= 100000)) errs.push('টাকার পরিমাণ ঠিক নেই');
   if (!['bkash', 'nagad', 'cash', 'other'].includes(method)) errs.push('কীভাবে টাকা দিয়েছে বেছে নিন');
-  if (!/^\d{0,4}$/.test(refLast4 || '')) errs.push('Transaction ID-র শুধু শেষ ৪ সংখ্যা দিন');
+  if (!/^[A-Z0-9]{0,4}$/.test(normRef(refLast4))) errs.push('Transaction ID-র শুধু শেষ ৪টি অক্ষর বা সংখ্যা দিন');
   if (!(Number.isInteger(months) && months >= 1 && months <= 12)) errs.push('মাস ১ থেকে ১২');
   return errs;
 }
@@ -33,7 +58,7 @@ export function gradeAttempts(attempts, keyAnswers, { marksPerQuestion = 1, nega
     let correct = 0;
     let wrong = 0;
     for (const [qId, pick] of Object.entries(a.answers || {})) {
-      if (!(qId in keyAnswers)) continue;
+      if (!Object.hasOwn(keyAnswers, qId)) continue; // P6 F8: ignore 'constructor', 'toString' and other inherited names
       if (pick === keyAnswers[qId]) correct += 1; else wrong += 1;
     }
     const score = Math.round((correct * marksPerQuestion - wrong * negativeMark) * 100) / 100;

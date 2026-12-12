@@ -77,15 +77,15 @@ input[type=email], input[type=password], input:not([type]), select, textarea, in
   font: inherit; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); max-width: 100%; }
 textarea { width: 100%; }
 details { margin: 12px 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
-summary { cursor: pointer; min-height: 32px; font-weight: 600; }
+summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; } /* P6 F11: 44px tap target */
 fieldset { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin: 0; min-width: 0; }
-label.check { display: flex; gap: 8px; align-items: center; min-height: 40px; }
+label.check { display: flex; gap: 8px; align-items: center; min-height: 44px; }
 
 /* ---- Notices ---- */
 #status, .notice { padding: 10px 12px; border-radius: 10px; background: var(--info-soft); color: var(--ink); }
 #status[data-kind=error] { background: var(--bad-soft); color: var(--bad); }
 .notice[data-kind=warn], #status[data-kind=warn] { background: var(--warn-soft); color: var(--warn); }
-.notice[data-kind=ok] { background: var(--ok-soft); color: var(--ok); }
+.notice[data-kind=ok], #status[data-kind=ok] { background: var(--ok-soft); color: var(--ok); }
 .notice:empty { display: none; }
 
 /* ---- Cards and badges ---- */
@@ -136,6 +136,7 @@ label.check { display: flex; gap: 8px; align-items: center; min-height: 40px; }
 .qedit { background: var(--paper); display: grid; gap: 8px; margin: 10px 0; }
 .opt-edit { display: flex; gap: 8px; align-items: center; } .opt-edit input:not([type=radio]) { flex: 1; min-width: 0; }
 .opt-edit input[type=radio] { width: 22px; height: 22px; accent-color: var(--accent); }
+.opt-edit .tick { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; cursor: pointer; }
 .card input:not([type=radio]):not([type=checkbox]), .card select, .card textarea { width: 100%; min-width: 0; }
 
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }

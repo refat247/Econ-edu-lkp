@@ -51,6 +51,25 @@ test('pending student only sees the waiting notice', async ({ page }) => {
   await login(page, 'student16@example.test');
   await expect(page.locator('#notice')).toContainText('অনুমোদনের অপেক্ষায়');
   await expect(page.locator('.card')).toHaveCount(0);
+  await expect(page.locator('#exam-list')).not.toContainText('লোড হচ্ছে'); // P6 F11
+});
+
+test('P6 F9: answers not yet saved to the server come back after a reload on the same phone', async ({ page }) => {
+  await login(page, 'student05@example.test');
+  await page.locator('[data-exam="ex-live"]').getByRole('link', { name: 'পরীক্ষা দিন' }).click();
+  await page.click('#start');
+  await expect(page.locator('.question')).toHaveCount(10);
+  const qs = page.locator('.question');
+  await qs.nth(0).locator('.option').nth(1).click();
+  await qs.nth(1).locator('.option').nth(2).click();
+  await page.reload(); // before the 2.5 s autosave
+  await expect(page.locator('#answered')).toContainText('২ / ১০');
+  await expect(page.locator('#save-state')).toHaveText('সংরক্ষিত', { timeout: 10000 });
+  await page.reload(); // now the server copy has them too
+  await expect(page.locator('#answered')).toContainText('২ / ১০');
+  await page.click('#submit');
+  await expect(page.locator('#done-text')).toContainText('জমা হয়েছে');
+  expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('exam_')).length)).toBe(0);
 });
 
 test('expired student sees access off and cannot start', async ({ page }) => {

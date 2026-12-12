@@ -11,7 +11,10 @@ import { LEVEL_BN } from './ui.js';
 import { renderMarkdown } from './markdown.js';
 import {
   extendPaid, checkPayment, gradeAttempts, articleIndex, linkIndex, linkKind, makeId, readingMinutes, checkExam,
+  normRef, toDhakaInput, fromDhakaInput, canReleaseAt,
 } from './admin-logic.js';
+// P6 fixes (Claude · claude-opus-5-5 · 2026-12-13 00:44 Asia/Dhaka · Reason: Gemini review F5, F7, F10, F11):
+// TrxID letters, Dhaka-pinned exam times, 1–12 months, release only after end + 60 s and only once, bigger tap targets.
 
 const METHOD_BN = { bkash: 'bKash', nagad: 'Nagad', cash: 'নগদ হাতে', other: 'অন্য' };
 const STATUS_BN = { draft: 'খসড়া', published: 'প্রকাশিত', scheduled: 'নির্ধারিত', released: 'ফল প্রকাশিত' };
@@ -22,8 +25,8 @@ let batches = {};
 const say = (text, kind = 'ok') => { setStatus(text, kind); window.scrollTo({ top: 0 }); };
 const fail = (e) => { console.warn(e); say(firebaseErrorBn(e), 'error'); };
 const pad = (n) => String(n).padStart(2, '0');
-const toInput = (d) => (d ? `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}` : '');
-const fromInput = (v) => (v ? new Date(v) : null);
+const toInput = toDhakaInput;
+const fromInput = fromDhakaInput;
 const field = (label, control) => el('label', {}, el('span', {}, label), control);
 const select = (name, options, value) => el('select', { name }, ...Object.entries(options).map(([v, t]) => el('option', { value: v, selected: v === value }, t)));
 
@@ -80,14 +83,14 @@ function paymentForm(u) {
   const f = el('form', { class: 'stack', 'data-pay': u.id },
     field('টাকা (৳)', el('input', { name: 'amount', inputmode: 'numeric', required: true })),
     field('কীভাবে দিয়েছে', select('method', METHOD_BN, 'bkash')),
-    field('Transaction ID-র শেষ ৪ সংখ্যা (না থাকলে খালি)', el('input', { name: 'ref', inputmode: 'numeric', maxlength: '4' })),
-    field('কত মাসের জন্য', select('months', Object.fromEntries([1, 2, 3, 4, 5, 6].map((m) => [String(m), `${bnNum(m)} মাস`])), '1')),
+    field('Transaction ID-র শেষ ৪টি অক্ষর/সংখ্যা (না থাকলে খালি)', el('input', { name: 'ref', maxlength: '4', autocapitalize: 'characters', autocomplete: 'off', spellcheck: 'false' })),
+    field('কত মাসের জন্য', select('months', Object.fromEntries(Array.from({ length: 12 }, (_, i) => i + 1).map((m) => [String(m), `${bnNum(m)} মাস`])), '1')),
     field('নোট (ইচ্ছা হলে)', el('input', { name: 'note', maxlength: '200' })),
     el('button', { class: 'btn primary', type: 'submit' }, 'জমা লিখুন'));
   f.addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const fd = new FormData(f);
-    const p = { amountBDT: Number(String(fd.get('amount')).trim()), method: fd.get('method'), refLast4: String(fd.get('ref') || '').trim(), months: Number(fd.get('months')) };
+    const p = { amountBDT: Number(String(fd.get('amount')).trim()), method: fd.get('method'), refLast4: normRef(fd.get('ref')), months: Number(fd.get('months')) };
     const errs = checkPayment(p);
     if (errs.length) { say(errs.join('। '), 'warn'); return; }
     const { coversFrom, coversTo } = extendPaid(u.paidUntil, new Date(), p.months);
@@ -218,7 +221,8 @@ function questionBox(q = {}, i = 0) {
     el('legend', {}, 'প্রশ্ন'),
     field('প্রশ্ন', el('textarea', { name: 'stem', rows: '2' }, q.stem_bn || '')),
     ...OPTION_BN.map((o, k) => el('div', { class: 'opt-edit' },
-      el('input', { type: 'radio', name, value: String(k), checked: q.answer === k, 'aria-label': `${o} সঠিক` }),
+      el('label', { class: 'tick', title: `${o} সঠিক` },
+        el('input', { type: 'radio', name, value: String(k), checked: q.answer === k, 'aria-label': `${o} সঠিক` })),
       el('input', { name: `opt${k}`, placeholder: `উত্তর ${o}`, value: q.options_bn?.[k] || '' }))),
     field('ব্যাখ্যা (ফল প্রকাশের পর ছাত্ররা দেখবে)', el('input', { name: 'expl', value: q.explanation || '' })),
     el('button', { type: 'button', class: 'link', onclick: () => { box.remove(); renumber(); } }, 'এই প্রশ্ন বাদ দিন'));
@@ -248,14 +252,16 @@ async function loadExams() {
   $('#admin-exams').replaceChildren(...rows.map((e) => {
     const s = toDate(e.startAt); const t = toDate(e.endAt);
     const editable = e.status === 'draft' || s > now;
-    const canRelease = e.status === 'scheduled' && t <= now;
+    const canRelease = canReleaseAt(e, now);
+    const waitGrace = e.status === 'scheduled' && t <= now && !canRelease;
     const live = e.status === 'scheduled' && s <= now && now <= t;
     return el('li', { class: 'card', 'data-exam': e.id },
       el('div', { class: 'card-head' }, el('h3', {}, e.title_bn), el('span', { class: `badge ${live ? 'live' : e.status === 'released' ? 'released' : ''}` }, live ? 'চলছে' : STATUS_BN[e.status])),
       el('p', { class: 'muted' }, `${(e.batchIds || []).map((b) => batches[b]?.name_bn || b).join(', ')} · ${fmtTime(s)} থেকে ${fmtTime(t)} · ${bnNum(e.questionCount || 0)} প্রশ্ন, ${bnNum(e.durationMin)} মিনিট`),
       e.stats ? el('p', { 'data-testid': 'exam-stats' }, `গড় ${bnNum(e.stats.avg)}, ${bnNum(e.stats.count)} জন`) : null,
       editable ? el('button', { type: 'button', class: 'btn', onclick: () => editExam(e) }, 'সম্পাদনা') : null,
-      canRelease ? el('button', { type: 'button', class: 'btn primary', onclick: () => release(e) }, 'নম্বর দিয়ে ফল প্রকাশ') : null,
+      canRelease ? el('button', { type: 'button', class: 'btn primary', onclick: (ev) => release(e, ev.currentTarget) }, 'নম্বর দিয়ে ফল প্রকাশ') : null,
+      waitGrace ? el('p', { class: 'muted' }, 'শেষ মুহূর্তের জমা নেওয়ার জন্য ১ মিনিট পর ফল প্রকাশ করা যাবে।') : null,
       live ? el('p', { class: 'muted' }, 'পরীক্ষা চলাকালীন প্রশ্ন বদলানো যায় না; শেষ হলে ফল প্রকাশ করা যাবে।') : null);
   }));
 }
@@ -329,8 +335,14 @@ async function saveExam(ev) {
   } catch (e) { fail(e); }
 }
 
-async function release(e) {
+let releasing = false;
+async function release(e, btn) {
+  if (releasing) return;
+  if (!canReleaseAt(e, new Date())) { say('পরীক্ষা শেষ হওয়ার ১ মিনিট পর ফল প্রকাশ করা যাবে।', 'warn'); return; }
   if (!window.confirm(`"${e.title_bn}"-এর ফল প্রকাশ করবেন? প্রকাশের পর ছাত্ররা নিজের নম্বর, সঠিক উত্তর আর ব্যাখ্যা দেখবে। এটা ফেরানো যায় না।`)) return;
+  releasing = true;
+  if (btn) { btn.disabled = true; btn.textContent = 'ফল প্রকাশ হচ্ছে…'; }
+  say('নম্বর দেওয়া হচ্ছে, page বন্ধ করবেন না…', 'info');
   try {
     const [key, atts] = await Promise.all([
       getDoc(doc(db, 'examKeys', e.id)),
@@ -346,7 +358,8 @@ async function release(e) {
     }
     say(`ফল প্রকাশ হয়েছে: ${bnNum(stats.count)} জনের নম্বর দেওয়া হয়েছে, গড় ${bnNum(stats.avg)}।`);
     await loadExams();
-  } catch (err) { fail(err); }
+  } catch (err) { fail(err); if (btn) { btn.disabled = false; btn.textContent = 'নম্বর দিয়ে ফল প্রকাশ'; } }
+  finally { releasing = false; }
 }
 
 // ---------------- start ----------------

@@ -3,9 +3,14 @@
 import { doc, getDoc, setDoc, updateDoc, collection, getDocs, serverTimestamp } from 'firebase/firestore';
 import { db } from './firebase.js';
 import { $, el, bnNum, fmtTime, toDate, isPaid, param, requireUser, setStatus, firebaseErrorBn } from './common.js';
+import { mergeAnswers } from './exam-logic.js';
 
 const LETTERS = ['ক', 'খ', 'গ', 'ঘ'];
 const SAVE_DELAY_MS = 2500;
+// P6 fixes (Claude · claude-opus-5-5 · 2026-12-13 00:44 Asia/Dhaka · Reason: Gemini review F7, F9):
+// the timer uses server time after a reload too, and answers are also kept on the phone so a reload offline loses nothing.
+const GRACE_MS = 60 * 1000;
+let backupKey = '';
 
 let exam, attemptRef, answers = {}, deadline, skewMs = 0, saveTimer = null, submitted = false, questions = [];
 
@@ -19,6 +24,30 @@ function seededOrder(items, seedText) {
 
 const serverNow = () => Date.now() + skewMs;
 
+// Server clock from the hosting server's Date header (same site, no extra Firestore read). 0 if it cannot be read.
+async function measureSkew() {
+  try {
+    const before = Date.now();
+    const r = await fetch(location.pathname, { method: 'HEAD', cache: 'no-store' });
+    const after = Date.now();
+    const d = Date.parse(r.headers.get('date') || '');
+    if (!Number.isFinite(d)) return 0;
+    const sk = d + 500 - Math.round((before + after) / 2); // Date header has 1-second steps
+    return Math.abs(sk) > 2000 ? sk : 0;
+  } catch { return 0; }
+}
+
+// Local copy of answers (this phone only). Only real question ids and options 0–3 are kept.
+function readBackup() {
+  try { return JSON.parse(localStorage.getItem(backupKey) || '{}') || {}; } catch { return {}; }
+}
+function writeBackup() {
+  try { localStorage.setItem(backupKey, JSON.stringify(answers)); } catch { /* storage full or blocked: server copy still used */ }
+}
+function clearBackup() {
+  try { localStorage.removeItem(backupKey); } catch { /* ignore */ }
+}
+
 function show(section) {
   for (const s of ['#intro', '#paper', '#done']) $(s).hidden = s !== section;
 }
@@ -27,6 +56,7 @@ async function main() {
   const { user, profile } = await requireUser();
   const id = param('id');
   attemptRef = doc(db, 'attempts', `${id}_${user.uid}`);
+  backupKey = `exam_${id}_${user.uid}`;
   try {
     const eSnap = await getDoc(doc(db, 'exams', id));
     exam = eSnap.data();
@@ -38,6 +68,7 @@ async function main() {
     if (aSnap.exists()) {
       const a = aSnap.data();
       if (a.status === 'submitted') return finished('আপনার উত্তর আগেই জমা হয়েছে।');
+      skewMs = await measureSkew();
       return resume(a, user.uid, id);
     }
     const now = new Date();
@@ -67,14 +98,22 @@ async function main() {
 }
 
 async function resume(a, uid, id) {
-  answers = { ...(a.answers || {}) };
   const startedAt = toDate(a.startedAt).getTime();
   deadline = Math.min(startedAt + exam.durationMin * 60 * 1000, toDate(exam.endAt).getTime());
+  if (exam.status !== 'scheduled' || serverNow() > deadline + GRACE_MS) {
+    clearBackup();
+    return finished('এই পরীক্ষার সময় শেষ। শেষ সংরক্ষিত উত্তরই জমা হিসেবে ধরা হবে।');
+  }
   const qSnap = await getDocs(collection(db, 'exams', id, 'questions'));
   questions = qSnap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((x, y) => x.order - y.order);
   if (exam.shuffle) questions = seededOrder(questions, uid + id);
+  answers = mergeAnswers(a.answers, readBackup(), questions.map((q) => q.id));
   renderPaper();
   show('#paper');
+  if (Object.keys(answers).some((q) => answers[q] !== (a.answers || {})[q])) {
+    $('#save-state').textContent = 'এই phone-এ রাখা উত্তর ফিরিয়ে আনা হয়েছে, সংরক্ষণ হচ্ছে…';
+    saveTimer = setTimeout(save, 0);
+  }
   tick();
 }
 
@@ -95,6 +134,7 @@ function updateCount() {
 function choose(qId, k) {
   if (submitted) return;
   answers[qId] = k;
+  writeBackup();
   updateCount();
   $('#save-state').textContent = 'সংরক্ষণ বাকি…';
   clearTimeout(saveTimer);
@@ -135,6 +175,7 @@ async function submit(auto) {
   try {
     await updateDoc(attemptRef, { answers, status: 'submitted', submittedAt: serverTimestamp() });
     submitted = true;
+    clearBackup();
     finished(auto ? 'সময় শেষ হওয়ায় আপনার উত্তর জমা হয়েছে।' : 'আপনার উত্তর জমা হয়েছে।');
   } catch (e) {
     $('#submit').disabled = false;
@@ -144,6 +185,7 @@ async function submit(auto) {
 
 function finished(text) {
   submitted = true;
+  clearBackup();
   setStatus('');
   $('#done-text').textContent = `${text} শিক্ষক ফল প্রকাশ করলে "আমার পরীক্ষা" page-এ ফল দেখা যাবে।`;
   show('#done');

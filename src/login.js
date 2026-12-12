@@ -2,11 +2,9 @@
 import { GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, onAuthStateChanged } from 'firebase/auth';
 import { auth } from './firebase.js';
 import { $, setStatus, firebaseErrorBn, param } from './common.js';
+import { safeNext } from './exam-logic.js';
 
-const next = () => {
-  const n = param('next');
-  return n && /^[a-z]+\.html(\?[\w=&%-]*)?$/.test(n) ? n : 'exams.html'; // only local pages
-};
+const next = () => safeNext(param('next')); // only local pages (P6 F6: .html optional)
 const go = () => location.replace(next());
 
 let signingUp = false;

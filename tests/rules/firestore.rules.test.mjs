@@ -22,14 +22,32 @@ afterAll(async () => { await env?.cleanup(); });
 beforeEach(async () => { await loadSeed(env); });
 
 describe('US1 acceptance 1 — paid student sees questions, never the key', () => {
-  it('paid HSC 2nd-year student reads live exam questions', async () => {
-    await assertSucceeds(as(env, PAID).doc('exams/ex-live/questions/q01').get());
+  // P6 F1: questions of a live exam open only after the student's own attempt has started.
+  const begin = (uid) => as(env, uid).doc(`attempts/ex-live_${uid}`)
+    .set({ examId: 'ex-live', uid, status: 'in_progress', startedAt: ST(), answers: {} });
+  it('student with a running attempt reads and lists live exam questions', async () => {
+    const db = as(env, sid(2)); // seed: ex-live attempt in progress, started 5 min ago
+    await assertSucceeds(db.doc('exams/ex-live/questions/q01').get());
+    await assertSucceeds(db.collection('exams/ex-live/questions').get());
   });
-  it('paid HSC 1st-year student reads live exam questions (exam open to both batches)', async () => {
+  it('paid HSC 1st-year student starts, then reads live exam questions (exam open to both batches)', async () => {
+    await assertSucceeds(begin(PAID_Y1));
     await assertSucceeds(as(env, PAID_Y1).doc('exams/ex-live/questions/q01').get());
   });
-  it('paid student can list the live exam questions', async () => {
-    await assertSucceeds(as(env, PAID).collection('exams/ex-live/questions').get());
+  it('P6 NEG: paid student cannot read live questions before starting an attempt', async () => {
+    await assertFails(as(env, PAID).doc('exams/ex-live/questions/q01').get());
+    await assertFails(as(env, PAID).collection('exams/ex-live/questions').get());
+  });
+  it('P6 NEG: questions close when the personal time limit (+60s) is over', async () => {
+    const uid = GROUPS.paidHscY2[11];
+    await put(env, `attempts/ex-live_${uid}`, { examId: 'ex-live', uid, status: 'in_progress', startedAt: new Date(Date.now() - 22 * MIN), answers: {} });
+    await assertFails(as(env, uid).doc('exams/ex-live/questions/q01').get());
+  });
+  it('P6 NEG: questions close after the student submits', async () => {
+    const uid = GROUPS.paidHscY2[2];
+    await assertSucceeds(begin(uid));
+    await assertSucceeds(as(env, uid).doc(`attempts/ex-live_${uid}`).update({ status: 'submitted', submittedAt: ST() }));
+    await assertFails(as(env, uid).doc('exams/ex-live/questions/q01').get());
   });
   it('NEG: paid student cannot read the answer key of a live exam', async () => {
     await assertFails(as(env, PAID).doc('examKeys/ex-live').get());
@@ -134,6 +152,12 @@ describe('US1 acceptance 3 — result: own score and batch average only', () => 
   it('NEG: key after release is hidden from a student who did not attempt', async () => {
     await assertFails(as(env, PAID_Y1).doc('examKeys/ex-released').get());
   });
+  it('P6: released questions open to attempters only', async () => {
+    await assertSucceeds(as(env, PAID).doc('exams/ex-released/questions/q01').get());
+    const uid = GROUPS.paidHscY2[11];
+    await env.withSecurityRulesDisabled((ctx) => ctx.firestore().doc(`attempts/ex-released_${uid}`).delete());
+    await assertFails(as(env, uid).doc('exams/ex-released/questions/q01').get());
+  });
 });
 
 describe('US1 acceptance 4 — unpaid, pending, other batch denied', () => {
@@ -189,6 +213,28 @@ describe('US1 acceptance 5 — late submit denied (deadline + 60s grace)', () =>
     const uid = sid(2); // has a live in-progress attempt in seed
     await put(env, `users/${uid}`, { role: 'student', batchId: 'hsc-y2-2027', paidUntil: new Date(Date.now() - MIN), displayName: 'x', email: `${uid}@example.test` });
     await assertSucceeds(as(env, uid).doc(`attempts/ex-live_${uid}`).update({ status: 'submitted', submittedAt: ST() }));
+  });
+  it('P6: student whose paidUntil passed mid-exam can still reload the questions', async () => {
+    const uid = sid(2);
+    await put(env, `users/${uid}`, { role: 'student', batchId: 'hsc-y2-2027', paidUntil: new Date(Date.now() - MIN), displayName: 'x', email: `${uid}@example.test` });
+    await assertSucceeds(as(env, uid).doc('exams/ex-live/questions/q01').get());
+  });
+  it('P6 NEG: exam endAt + 60s closes autosave even when personal time is left', async () => {
+    const uid = sid(2);
+    await put(env, 'exams/ex-live', { title_bn: '[নমুনা] x', batchIds: ['hsc-y2-2027'], status: 'scheduled', startAt: new Date(Date.now() - 30 * MIN), endAt: new Date(Date.now() - 2 * MIN), durationMin: 20, questionCount: 10 });
+    await put(env, `attempts/ex-live_${uid}`, { examId: 'ex-live', uid, status: 'in_progress', startedAt: new Date(Date.now() - 5 * MIN), answers: {} });
+    await assertFails(as(env, uid).doc(`attempts/ex-live_${uid}`).update({ answers: { q01: 1 } }));
+    await assertFails(as(env, uid).doc('exams/ex-live/questions/q01').get());
+  });
+  it('P6 NEG: no answer change after the teacher releases or grades', async () => {
+    const uid = sid(2);
+    const ref = as(env, uid).doc(`attempts/ex-live_${uid}`);
+    await assertSucceeds(as(env, ADMIN_UID).doc(`attempts/ex-live_${uid}`).update({ score: 1, correctCount: 1, gradedAt: ST() }));
+    await assertFails(ref.update({ answers: { q01: 2 } }));
+    await put(env, `attempts/ex-live_${uid}`, { examId: 'ex-live', uid, status: 'in_progress', startedAt: new Date(Date.now() - 5 * MIN), answers: {} });
+    await assertSucceeds(as(env, ADMIN_UID).doc('exams/ex-live').update({ status: 'released' }));
+    await assertFails(ref.update({ answers: { q01: 2 } }));
+    await assertFails(ref.update({ status: 'submitted', submittedAt: ST() }));
   });
 });
 
@@ -288,6 +334,7 @@ describe('US3 — admin (teacher)', () => {
   it('admin records a payment, publishes an article, rebuilds the index', async () => {
     const db = as(env, ADMIN_UID);
     await assertSucceeds(db.doc('payments/pay-new').set({ uid: PAID, amountBDT: 500, method: 'cash', refLast4: '0000' }));
+    await assertSucceeds(db.doc('payments/pay-bk').set({ uid: PAID, amountBDT: 500, method: 'bkash', refLast4: '2H1L' })); // P6 F5
     await assertSucceeds(db.doc('articles/art-11').update({ status: 'published' }));
     await assertSucceeds(db.doc('siteIndex/articles').set({ items: [] }));
   });
@@ -304,6 +351,35 @@ describe('US3 — admin (teacher)', () => {
   });
   it('P4 NEG: payment with a full transaction id is denied even for admin', async () => {
     await assertFails(as(env, ADMIN_UID).doc('payments/pay-bad').set({ uid: PAID, amountBDT: 500, method: 'bkash', refLast4: '8K3J2H1L' }));
+  });
+  it('P6 NEG: payment update with a full TrxID, lowercase, or an extra field is denied', async () => {
+    const db = as(env, ADMIN_UID);
+    await assertSucceeds(db.doc('payments/pay-u').set({ uid: PAID, amountBDT: 500, method: 'bkash', refLast4: '2H1L' }));
+    await assertFails(db.doc('payments/pay-u').update({ refLast4: '8K3J2H1L' }));
+    await assertFails(db.doc('payments/pay-u').update({ refLast4: '2h1l' }));
+    await assertFails(db.doc('payments/pay-u').update({ fullTrxId: '8K3J2H1L' }));
+    await assertFails(db.doc('payments/pay-x').set({ uid: PAID, amountBDT: 500, method: 'bkash', refLast4: '', phone: 'not-stored' }));
+  });
+  it('P6 NEG: only the admin may delete anything', async () => {
+    const db = as(env, PAID);
+    for (const path of [`attempts/ex-released_${PAID}`, `users/${PAID}`, 'exams/ex-live', 'examKeys/ex-live', 'articles/art-01', 'siteIndex/articles', 'links/link-01'])
+      await assertFails(db.doc(path).delete());
+    await assertSucceeds(as(env, ADMIN_UID).doc(`attempts/ex-released_${PAID}`).delete());
+  });
+  it('P6 NEG: anonymous visitor cannot read keys, attempts or payments, or write anything', async () => {
+    const db = anon(env);
+    await assertFails(db.doc('examKeys/ex-released').get());
+    await assertFails(db.doc(`attempts/ex-released_${PAID}`).get());
+    await assertFails(db.collection('payments').get());
+    await assertFails(db.doc('articles/art-x').set({ title_bn: 'x', status: 'published' }));
+    await assertFails(db.doc(`users/${PAID}`).update({ role: 'admin' }));
+    await assertFails(db.doc('attempts/ex-live_anon').set({ examId: 'ex-live', uid: 'anon', status: 'in_progress', startedAt: ST(), answers: {} }));
+  });
+  it('P6 NEG: display name over 80 characters or not text is denied', async () => {
+    const ref = as(env, PAID).doc(`users/${PAID}`);
+    await assertFails(ref.update({ displayName: 'ক'.repeat(81) }));
+    await assertFails(ref.update({ displayName: 42 }));
+    await assertSucceeds(ref.update({ displayName: 'ক'.repeat(80) }));
   });
   it('P4: admin saves an https link; NEG: http and javascript links are denied', async () => {
     const db = as(env, ADMIN_UID);
