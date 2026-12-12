@@ -1,0 +1,81 @@
+<!doctype html>
+<!-- Writer: Claude · model claude-opus-5-5 · 2026-12-12 23:55 Asia/Dhaka · Reason: P4 teacher page (plain design; P5 adds the real look) -->
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>শিক্ষকের page · অর্থনীতি পাঠ (নমুনা)</title>
+<link rel="stylesheet" href="assets/app.css">
+<script type="module" src="assets/admin.js"></script>
+</head>
+<body>
+<header class="top"><a class="brand" href="index.html">অর্থনীতি পাঠ</a><nav id="who"></nav></header>
+<main>
+<h1>শিক্ষকের page</h1>
+<p id="status" role="status" hidden></p>
+<p id="notice" class="notice" hidden></p>
+<div id="tabs" class="chips" role="group" aria-label="ভাগ" hidden>
+<button type="button" class="chip" data-tab="students">ছাত্র ও টাকা</button>
+<button type="button" class="chip" data-tab="content">লেখা ও লিংক</button>
+<button type="button" class="chip" data-tab="exams">পরীক্ষা</button>
+</div>
+
+<section data-section="students" hidden>
+<h2>অনুমোদনের অপেক্ষায়</h2>
+<ul id="pending-list" class="cards"><li class="muted">লোড হচ্ছে…</li></ul>
+<h2>ছাত্ররা</h2>
+<p id="student-count" class="muted"></p>
+<ul id="student-list" class="cards"></ul>
+</section>
+
+<section data-section="content" hidden>
+<h2>লেখা</h2>
+<button type="button" class="btn" id="new-article">নতুন লেখা</button>
+<form id="article-form" class="stack card" hidden>
+<input type="hidden" name="id">
+<label><span>শিরোনাম</span><input name="title" maxlength="150"></label>
+<label><span>এক-দুই লাইনে সারাংশ</span><input name="summary" maxlength="300"></label>
+<label><span>কাদের জন্য</span><select name="level"></select></label>
+<label><span>অধ্যায় ট্যাগ (কমা দিয়ে, ইচ্ছা হলে)</span><input name="tags"></label>
+<label><span>লেখা (## শিরোনাম, - তালিকা, **মোটা**, [নাম](https://ঠিকানা))</span><textarea name="body" rows="12"></textarea></label>
+<label><span>অবস্থা</span><select name="status"><option value="draft">খসড়া (public-এ দেখা যাবে না)</option><option value="published">প্রকাশ করুন</option></select></label>
+<div><button type="button" class="btn" id="preview">কেমন দেখাবে</button> <button type="submit" class="btn primary">রাখুন</button> <button type="button" class="link" data-cancel="article-form">বাতিল</button></div>
+<div id="article-preview" class="prose"></div>
+</form>
+<ul id="admin-articles" class="cards"></ul>
+
+<h2>দরকারি লিংক</h2>
+<button type="button" class="btn" id="new-link">নতুন লিংক</button>
+<form id="link-form" class="stack card" hidden>
+<input type="hidden" name="id">
+<label><span>নাম</span><input name="title" maxlength="150"></label>
+<label><span>ঠিকানা (https:// দিয়ে শুরু)</span><input name="url" inputmode="url"></label>
+<label><span>কাদের জন্য</span><select name="level"></select></label>
+<label><span>নোট (ইচ্ছা হলে)</span><input name="note" maxlength="200"></label>
+<label><span>অবস্থা</span><select name="status"><option value="published">প্রকাশ করুন</option><option value="draft">খসড়া</option></select></label>
+<div><button type="submit" class="btn primary">রাখুন</button> <button type="button" class="link" data-cancel="link-form">বাতিল</button></div>
+</form>
+<ul id="admin-links" class="cards"></ul>
+</section>
+
+<section data-section="exams" hidden>
+<h2>পরীক্ষা</h2>
+<button type="button" class="btn" id="new-exam">নতুন পরীক্ষা</button>
+<form id="exam-form" class="stack card" hidden>
+<input type="hidden" name="id">
+<label><span>পরীক্ষার নাম</span><input name="title" maxlength="150"></label>
+<fieldset><legend>কোন batch দেবে</legend><div id="batch-boxes" class="stack"></div></fieldset>
+<label><span>শুরু (এই সময়ের পর ছাত্ররা শুরু করতে পারবে)</span><input type="datetime-local" name="start"></label>
+<label><span>শেষ (এর পর আর শুরু বা জমা দেওয়া যাবে না)</span><input type="datetime-local" name="end"></label>
+<label><span>প্রতি ছাত্রের সময় (মিনিট)</span><input name="duration" inputmode="numeric"></label>
+<label><span>ভুল উত্তরে নম্বর কাটা</span><select name="negative"><option value="0">কাটা হবে না</option><option value="0.25">০.২৫ কাটা</option><option value="0.5">০.৫ কাটা</option></select></label>
+<label><span>অবস্থা</span><select name="status"><option value="draft">খসড়া (ছাত্ররা দেখবে না)</option><option value="scheduled">নির্ধারিত (ছাত্ররা দেখবে)</option></select></label>
+<div id="questions-edit"></div>
+<div><button type="button" class="btn" id="add-question">আরেকটি প্রশ্ন</button></div>
+<div><button type="submit" class="btn primary">পরীক্ষা রাখুন</button> <button type="button" class="link" data-cancel="exam-form">বাতিল</button></div>
+</form>
+<ul id="admin-exams" class="cards"></ul>
+</section>
+</main>
+</body>
+</html>

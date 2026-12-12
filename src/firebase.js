@@ -4,14 +4,7 @@ import { initializeApp } from 'firebase/app';
 import { getAuth, connectAuthEmulator } from 'firebase/auth';
 import { getFirestore, connectFirestoreEmulator } from 'firebase/firestore';
 
-const isLocal = ['localhost', '127.0.0.1'].includes(location.hostname);
-
-// P7 will replace this with the teacher's real Firebase web config (it is public by design).
-const config = {
-  apiKey: 'demo-api-key',
-  authDomain: 'demo-econ-lkp.firebaseapp.com',
-  projectId: 'demo-econ-lkp',
-};
+import { firebaseConfig as config, isLocal } from './config.js';
 
 export const app = initializeApp(config);
 export const auth = getAuth(app);

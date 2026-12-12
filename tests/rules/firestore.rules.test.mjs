@@ -302,4 +302,30 @@ describe('US3 — admin (teacher)', () => {
   it('NEG: admin cannot silently change a student answers through the grading path', async () => {
     await assertFails(as(env, ADMIN_UID).doc(`attempts/ex-closed_${PAID}`).update({ answers: { q01: 0 }, score: 10 }));
   });
+  it('P4 NEG: payment with a full transaction id is denied even for admin', async () => {
+    await assertFails(as(env, ADMIN_UID).doc('payments/pay-bad').set({ uid: PAID, amountBDT: 500, method: 'bkash', refLast4: '8K3J2H1L' }));
+  });
+  it('P4: admin saves an https link; NEG: http and javascript links are denied', async () => {
+    const db = as(env, ADMIN_UID);
+    await assertSucceeds(db.doc('links/link-new').set({ title_bn: 'ভিডিও', url: 'https://www.youtube.com/watch?v=EXAMPLE', status: 'published' }));
+    await assertFails(db.doc('links/link-http').set({ title_bn: 'x', url: 'http://example.com', status: 'published' }));
+    await assertFails(db.doc('links/link-js').set({ title_bn: 'x', url: 'javascript:alert(1)', status: 'published' }));
+  });
+  it('P4: admin creates an exam with questions and key, and lists pending users', async () => {
+    const db = as(env, ADMIN_UID);
+    await assertSucceeds(db.doc('exams/ex-new').set({ title_bn: 'নতুন', batchIds: ['hsc-y1-2028'], status: 'draft' }));
+    await assertSucceeds(db.doc('exams/ex-new/questions/q01').set({ order: 1, stem_bn: 'প্রশ্ন', options_bn: ['ক', 'খ', 'গ', 'ঘ'], marks: 1 }));
+    await assertSucceeds(db.doc('examKeys/ex-new').set({ answers: { q01: 1 }, explanations_bn: { q01: '' } }));
+    await assertSucceeds(db.collection('users').where('role', '==', 'pending').get());
+  });
+  it('P4 NEG: a paid student cannot do any teacher-page write', async () => {
+    const db = as(env, PAID);
+    await assertFails(db.doc(`users/${PENDING}`).update({ role: 'student', batchId: 'hsc-y2-2027' }));
+    await assertFails(db.doc('payments/pay-self').set({ uid: PAID, amountBDT: 1, method: 'cash', refLast4: '' }));
+    await assertFails(db.doc('links/link-x').set({ title_bn: 'x', url: 'https://example.com', status: 'published' }));
+    await assertFails(db.doc('exams/ex-x').set({ title_bn: 'x', batchIds: ['hsc-y2-2027'], status: 'scheduled' }));
+    await assertFails(db.doc('exams/ex-live').update({ status: 'released' }));
+    await assertFails(db.doc(`attempts/ex-released_${PAID}`).update({ score: 10 }));
+    await assertFails(db.collection('users').where('role', '==', 'pending').get());
+  });
 });

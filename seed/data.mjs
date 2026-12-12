@@ -114,7 +114,7 @@ export function buildSeed(now = new Date()) {
     articles[id] = {
       slug: id, title_bn: `[নমুনা] ${title}`,
       summary_bn: `${title} বিষয়ে সংক্ষিপ্ত নমুনা লেখা।`,
-      body_md: `## ${title}\n\nএটি নমুনা লেখা। শিক্ষক পরে আসল লেখা দেবেন।\n`,
+      body_md: `## ${title}\n\nএটি **নমুনা** লেখা। শিক্ষক পরে আসল লেখা দেবেন।\n\n### মূল কথা\n- প্রথম কথা\n- দ্বিতীয় কথা\n\n> মনে রাখুন: এটি *নমুনা* উদাহরণ।\n\nআরও পড়ুন: [নমুনা উৎস](https://example.com/econ)\n`,
       level, chapterTags: tags, coverImage: null, readingMinutes: 4 + (i % 5),
       status: draft ? 'draft' : 'published',
       publishedAt: draft ? null : at(-(30 - i) * DAY), updatedAt: at(-(30 - i) * DAY), authorUid: ADMIN_UID,

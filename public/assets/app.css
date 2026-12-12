@@ -1,4 +1,4 @@
-/* Writer: Claude · model claude-opus-5-5 · 2026-12-12 23:45 Asia/Dhaka · Reason: P2 plain mobile-first styles; P5 replaces the look */
+/* Writer: Claude · model claude-opus-5-5 · 2026-12-12 23:33 Asia/Dhaka (corrected clock) · Reason: P2 plain mobile-first styles; P5 replaces the look */
 :root { --ink: #1d1b16; --muted: #5d584c; --paper: #fbf8f1; --line: #ddd5c4; --accent: #1f5f8b; --ok: #2e6b3a; --warn: #8a5a00; --bad: #9b2c2c; }
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "Noto Sans Bengali", "Hind Siliguri", system-ui, sans-serif; font-size: 17px; line-height: 1.6; color: var(--ink); background: var(--paper); }
@@ -40,3 +40,24 @@ summary { cursor: pointer; min-height: 32px; }
 .option input { width: 20px; height: 20px; }
 .score .big { font-size: 2rem; font-weight: 700; }
 .rules { padding-left: 20px; }
+/* P3 (Writer: Claude · claude-opus-5-5 · 2026-12-12 23:48 Asia/Dhaka): nav, chips, article text */
+.nav { display: flex; gap: 14px; font-size: 15px; } .nav a { color: var(--accent); text-decoration: none; padding: 10px 0; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+.chip { font: inherit; padding: 6px 14px; min-height: 40px; border: 1px solid var(--line); border-radius: 99px; background: #fff; cursor: pointer; }
+.chip[aria-pressed=true] { background: var(--accent); color: #fff; border-color: var(--accent); }
+.prose h2 { font-size: 1.2rem; margin: 20px 0 8px; } .prose h3 { font-size: 1.05rem; margin: 16px 0 6px; }
+.prose blockquote { margin: 12px 0; padding: 8px 12px; border-left: 4px solid var(--line); background: #fff; }
+.prose a, .card a { overflow-wrap: anywhere; }
+.badge.yt { background: #fbeaea; color: var(--bad); }
+.foot { max-width: 680px; margin: 24px auto; padding: 0 16px; font-size: 14px; }
+/* P4 (Writer: Claude · claude-opus-5-5 · 2026-12-12 23:55 Asia/Dhaka): teacher page forms */
+select, textarea, input[type=datetime-local], input[inputmode] { font: inherit; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; max-width: 100%; }
+textarea { width: 100%; }
+fieldset { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin: 0; min-width: 0; }
+.qedit { background: var(--paper); display: grid; gap: 8px; margin: 10px 0; }
+.opt-edit { display: flex; gap: 8px; align-items: center; } .opt-edit input:not([type=radio]) { flex: 1; min-width: 0; }
+.opt-edit input[type=radio] { width: 22px; height: 22px; }
+label.check { display: flex; gap: 8px; align-items: center; min-height: 40px; }
+h3 { font-size: 1rem; margin: 0; }
+[hidden] { display: none !important; }
+.card input:not([type=radio]):not([type=checkbox]), .card select, .card textarea { width: 100%; min-width: 0; }

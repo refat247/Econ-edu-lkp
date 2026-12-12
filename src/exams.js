@@ -21,8 +21,7 @@ async function main() {
     return;
   }
   if (profile.role === 'admin') {
-    $('#notice').textContent = 'আপনি শিক্ষক (admin)। পরীক্ষা পরিচালনার page পরের ধাপে (P4) আসবে।';
-    $('#notice').hidden = false;
+    location.replace('admin.html');
     return;
   }
   const paid = isPaid(profile);

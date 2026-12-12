@@ -1,29 +1,6 @@
 // Writer: Claude · model claude-opus-5-5 · 2026-12-12 23:36 Asia/Dhaka (corrected clock)
 // Reason: P2 US1 browser check on the emulator with the synthetic seed: login → exam → submit → result.
-import { test, expect } from '@playwright/test';
-
-const PW = 'synthetic-only-123'; // synthetic emulator users only
-
-let problems;
-test.beforeEach(async ({ page }) => {
-  problems = [];
-  page.on('console', (m) => { if (m.type() === 'error') problems.push(m.text()); });
-  page.on('pageerror', (e) => problems.push(String(e)));
-});
-test.afterEach(async ({ page }, info) => {
-  await page.screenshot({ path: `test-results/screens/${info.title.replace(/[^\w]+/g, '-')}.png`, fullPage: true });
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  expect(overflow, 'no sideways scrolling at 360px').toBeLessThanOrEqual(0);
-  expect(problems, 'no console errors or CSP violations').toEqual([]);
-});
-
-async function login(page, email) {
-  await page.goto('/login.html');
-  await page.fill('#login-form input[name=email]', email);
-  await page.fill('#login-form input[name=password]', PW);
-  await page.click('#login-form button[type=submit]');
-  await page.waitForURL('**/exams.html');
-}
+import { test, expect, login, PW } from './fixtures.mjs';
 
 test('logged-out visitor is sent to login', async ({ page }) => {
   await page.goto('/exams.html');
@@ -48,7 +25,6 @@ test('paid student takes the live exam and submits', async ({ page }) => {
   // reload resumes the same attempt with saved answers
   await page.reload();
   await expect(page.locator('#answered')).toContainText('৩ / ১০');
-  page.once('dialog', (d) => d.accept());
   await page.click('#submit');
   await expect(page.locator('#done-text')).toContainText('জমা হয়েছে');
   await page.goto('/exams.html');
