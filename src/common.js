@@ -1,4 +1,4 @@
-// Writer: Claude · model claude-opus-5-5 · 2026-12-12 23:40 Asia/Dhaka · Reason: shared helpers for P2 pages
+// Writer: Claude · model claude-opus-5-5 · 2026-12-12 23:33 Asia/Dhaka (corrected clock) · Reason: shared helpers for P2 pages
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { auth, db } from './firebase.js';

@@ -1,4 +1,4 @@
-// Writer: Claude · model claude-opus-5-5 · 2026-12-12 23:50 Asia/Dhaka
+// Writer: Claude · model claude-opus-5-5 · 2026-12-12 23:36 Asia/Dhaka (corrected clock)
 // Reason: static server for e2e. Sends the SAME headers as firebase.json, except the CSP also allows the
 // local emulators (http://127.0.0.1:9099, :8080) and drops upgrade-insecure-requests (emulators are plain http).
 import http from 'node:http';

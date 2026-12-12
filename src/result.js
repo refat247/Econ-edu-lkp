@@ -1,4 +1,4 @@
-// Writer: Claude · model claude-opus-5-5 · 2026-12-12 23:40 Asia/Dhaka · Reason: P2 result page (own score + batch average)
+// Writer: Claude · model claude-opus-5-5 · 2026-12-12 23:33 Asia/Dhaka (corrected clock) · Reason: P2 result page (own score + batch average)
 import { doc, getDoc, collection, getDocs } from 'firebase/firestore';
 import { db } from './firebase.js';
 import { $, el, bnNum, param, requireUser, setStatus, firebaseErrorBn } from './common.js';

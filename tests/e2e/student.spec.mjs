@@ -1,4 +1,4 @@
-// Writer: Claude · model claude-opus-5-5 · 2026-12-12 23:50 Asia/Dhaka
+// Writer: Claude · model claude-opus-5-5 · 2026-12-12 23:36 Asia/Dhaka (corrected clock)
 // Reason: P2 US1 browser check on the emulator with the synthetic seed: login → exam → submit → result.
 import { test, expect } from '@playwright/test';
 

@@ -1,4 +1,4 @@
-// Writer: Claude · model claude-opus-5-5 · 2026-12-12 23:50 Asia/Dhaka · Reason: P2 e2e config (phone size 360×740)
+// Writer: Claude · model claude-opus-5-5 · 2026-12-12 23:36 Asia/Dhaka (corrected clock) · Reason: P2 e2e config (phone size 360×740)
 import { defineConfig } from '@playwright/test';
 const executablePath = process.env.CHROMIUM_PATH || undefined; // set when the Playwright browser download is unavailable
 export default defineConfig({
