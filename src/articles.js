@@ -1,6 +1,9 @@
 // Writer: Claude · model claude-opus-5-5 · 2026-12-12 23:46 Asia/Dhaka · Reason: P3 article list (1 read: siteIndex/articles), level filter on the device
 import { $, el, bnNum, toDate, fmtDate, LEVEL_BN } from './ui.js';
 import { loadIndex } from './public-data.js';
+import { setCanonical } from './seo.js'; // 2026-12-13 02:30 Asia/Dhaka · map C11
+
+setCanonical();
 
 const list = $('#article-list');
 let items = [];

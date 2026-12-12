@@ -19,6 +19,8 @@ export default defineConfig({
     { name: 'public', testMatch: /public\.spec\.mjs/ },
     { name: 'student', testMatch: /student\.spec\.mjs/, dependencies: ['public'] },
     { name: 'admin', testMatch: /admin\.spec\.mjs/, dependencies: ['student'] },
+    // Map C5/C11/C12/C14 (Claude · claude-opus-5-5 · 2026-12-13 02:30 Asia/Dhaka): read-only checks, run last.
+    { name: 'access', testMatch: /access\.spec\.mjs/, dependencies: ['admin'] },
   ],
   webServer: { command: 'node tests/e2e/serve.mjs', url: 'http://127.0.0.1:5055/index.html', reuseExistingServer: false },
 });

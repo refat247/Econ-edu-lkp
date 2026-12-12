@@ -10,7 +10,8 @@
     "emulators": "firebase emulators:start --project demo-econ-lkp",
     "seed": "firebase emulators:exec --only firestore,auth --project demo-econ-lkp \"node seed/seed.mjs\"",
     "build": "esbuild src/login.js src/exams.js src/exam.js src/result.js src/home.js src/articles.js src/article.js src/links.js src/admin.js --bundle --format=esm --splitting --minify --sourcemap --target=es2020 --outdir=public/assets --chunk-names=chunk-[hash]",
-    "test:e2e": "npm run build && firebase emulators:exec --only firestore,auth --project demo-econ-lkp \"node seed/seed.mjs && playwright test\""
+    "test:e2e": "npm run build && firebase emulators:exec --only firestore,auth --project demo-econ-lkp \"node seed/seed.mjs && playwright test\"",
+    "seo": "node scripts/build-seo.mjs"
   },
   "license": "UNLICENSED",
   "devDependencies": {

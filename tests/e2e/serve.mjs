@@ -13,14 +13,17 @@ base['Content-Security-Policy'] = base['Content-Security-Policy']
   .replace('frame-src ', 'frame-src http://127.0.0.1:9099 ')
   .replace('; upgrade-insecure-requests', '');
 delete base['Strict-Transport-Security'];
-const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.map': 'application/json', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8' };
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.map': 'application/json', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml' };
 
 http.createServer((req, res) => {
   let p = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');
   if (p.endsWith('/')) p += 'index.html';
   let file = join(root, p);
   if (!existsSync(file) && existsSync(`${file}.html`)) file = `${file}.html`;
-  if (!file.startsWith(root) || !existsSync(file) || statSync(file).isDirectory()) { res.writeHead(404, base); res.end('not found'); return; }
+  if (!file.startsWith(root) || !existsSync(file) || statSync(file).isDirectory()) {
+    // Like Firebase Hosting: unknown address → /404.html with status 404 (map C12).
+    res.writeHead(404, { ...base, 'Content-Type': types['.html'] }); res.end(readFileSync(join(root, '404.html'))); return;
+  }
   res.writeHead(200, { ...base, 'Content-Type': types[extname(file)] || 'application/octet-stream' });
   res.end(readFileSync(file));
 }).listen(5055, '127.0.0.1', () => console.log('e2e server on http://127.0.0.1:5055'));

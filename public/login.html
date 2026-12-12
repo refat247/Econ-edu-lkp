@@ -1,18 +1,21 @@
 <!doctype html>
-<!-- Writer: Claude · model claude-opus-5-5 · 2026-12-12 23:33 Asia/Dhaka (corrected clock) · Reason: P2 page (plain design; P5 adds the real look) -->
+<!-- Writer: Claude · model claude-opus-5-5 · 2026-12-12 23:33 Asia/Dhaka (corrected clock) · Reason: P2 page (plain design; P5 adds the real look). 2026-12-13 02:30 Asia/Dhaka: map C11/C14 meta + skip link -->
 <html lang="bn">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
 <title>Login · অর্থনীতি পাঠ (নমুনা)</title>
 <link rel="stylesheet" href="assets/app.css">
 <script type="module" src="assets/login.js"></script>
 </head>
 <body>
+<a class="skip" href="#main">মূল অংশে যান</a>
 <header class="top"><a class="brand" href="index.html">অর্থনীতি পাঠ</a><nav id="who"></nav></header>
-<main>
+<main id="main" tabindex="-1">
 <h1>Login</h1>
 <p class="muted">ছাত্রছাত্রীরা Google account দিয়ে login করুন। Gmail না থাকলে email ও password দিয়ে নতুন account খুলুন। প্রথমবার login-এর পর শিক্ষক অনুমোদন দিলে পরীক্ষা দেখা যাবে।</p>
+<p id="inapp" class="notice" data-kind="warn" hidden>আপনি Facebook বা Messenger-এর ভেতরের browser-এ আছেন। এখানে Google login কাজ করে না। উপরের ⋮ মেনু থেকে Chrome বা অন্য browser-এ খোলার option বেছে নিন, অথবা নিচে email দিয়ে login করুন।</p>
 <p id="status" role="status" hidden></p>
 <button id="google" type="button" class="btn primary wide">Google দিয়ে login</button>
 <details open>

@@ -1,6 +1,9 @@
 // Writer: Claude · model claude-opus-5-5 · 2026-12-12 23:46 Asia/Dhaka · Reason: P3 useful links (1 read: siteIndex/links). Only https links are shown; each opens in a new tab.
 import { $, el, LEVEL_BN } from './ui.js';
 import { loadIndex, cleanLinks } from './public-data.js';
+import { setCanonical } from './seo.js'; // 2026-12-13 02:30 Asia/Dhaka · map C11
+
+setCanonical();
 
 const KIND_BN = { youtube: 'YouTube ভিডিও', website: 'ওয়েবসাইট', pdf: 'PDF' };
 const list = $('#link-list');

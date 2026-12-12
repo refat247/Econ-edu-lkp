@@ -140,3 +140,9 @@ label.check { display: flex; gap: 8px; align-items: center; min-height: 44px; }
 .card input:not([type=radio]):not([type=checkbox]), .card select, .card textarea { width: 100%; min-width: 0; }
 
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
+
+/* ---- Skip link (map C14, 2026-12-13 02:30 Asia/Dhaka): hidden until keyboard focus, then shown at the top ---- */
+.skip { position: absolute; left: 8px; top: -60px; z-index: 10; padding: 10px 14px; min-height: 44px; display: inline-flex; align-items: center;
+  background: var(--surface); color: var(--accent); border: 2px solid var(--accent); border-radius: 10px; }
+.skip:focus { top: 8px; }
+main:focus { outline: none; }

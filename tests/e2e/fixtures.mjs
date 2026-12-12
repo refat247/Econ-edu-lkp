@@ -15,7 +15,9 @@ export const test = base.extend({
     expect(overflow, 'no sideways scrolling at 360px').toBeLessThanOrEqual(0);
     // A draft read is meant to be refused by the rules; the browser logs that 403. Only tests that say so may have it.
     const allow403 = info.annotations.some((a) => a.type === 'expected-403');
-    const real = problems.filter((p) => !(allow403 && /status of 403/.test(p)));
+    // Map C12 (Claude · claude-opus-5-5 · 2026-12-13 02:30 Asia/Dhaka): the 404-page test expects the browser's own 404 line.
+    const allow404 = info.annotations.some((a) => a.type === 'expected-404');
+    const real = problems.filter((p) => !(allow403 && /status of 403/.test(p)) && !(allow404 && /status of 404/.test(p)));
     expect(real, 'no console errors or CSP violations').toEqual([]);
   },
 });
