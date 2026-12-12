@@ -15,3 +15,21 @@ export function mergeAnswers(server, local, questionIds) {
 export function safeNext(n) {
   return typeof n === 'string' && /^[a-z]+(\.html)?(\?[\w=&%-]*)?$/.test(n) ? n : 'exams.html';
 }
+
+// P6 round 2 (Claude · claude-opus-5-5 · 2026-12-13 01:05 Asia/Dhaka · Reason: Gemini R2-1, R2-3)
+// R2-1: server clock from a hosting response. A CDN copy can carry a Date header up to 5 minutes old,
+// so the Age header (seconds the copy has waited in the CDN) is added back. Skew under 2 s is ignored.
+export function skewFromHeaders(dateHeader, ageHeader, before, after) {
+  const d = Date.parse(dateHeader || '');
+  if (!Number.isFinite(d)) return 0;
+  const age = Number.parseInt(ageHeader || '0', 10);
+  const ageMs = Number.isFinite(age) && age > 0 ? age * 1000 : 0;
+  const sk = d + ageMs + 500 - Math.round((before + after) / 2); // Date header has 1-second steps
+  return Math.abs(sk) > 2000 ? sk : 0;
+}
+
+// R2-3: this user's answer backups on this phone (exam_<examId>_<uid>), removed at logout.
+export function examBackupKeys(keys, uid) {
+  if (!uid) return [];
+  return [...keys].filter((k) => typeof k === 'string' && k.startsWith('exam_') && k.endsWith(`_${uid}`));
+}

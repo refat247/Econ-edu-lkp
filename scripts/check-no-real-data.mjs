@@ -7,7 +7,8 @@ const files = execSync('git ls-files --cached --others --exclude-standard', { en
 const rules = [
   ['BD mobile number', /(?<!\d)(?:\+?88)?01[3-9]\d{8}(?!\d)/],
   ['email outside example domains', /[A-Za-z0-9._%+-]+@(?!example\.(?:test|com)\b)(?!anthropic\.com\b)(?!users\.noreply\.github\.com\b)[A-Za-z0-9.-]+\.[A-Za-z]{2,}/],
-  ['bKash/Nagad transaction id', /\b(?:TrxID|TxnID)\s*[:#]?\s*[A-Z0-9]{8,}/i],
+  // P6 R2-2 (Claude · claude-opus-5-5 · 2026-12-13 01:05 Asia/Dhaka): an id must hold at least one digit, so words like "TrxID characters" are not flagged.
+  ['bKash/Nagad transaction id', /\b(?:TrxID|TxnID)\s*[:#]?\s*(?=[A-Za-z]*\d)[A-Za-z0-9]{8,}\b/i],
 ];
 let bad = 0;
 for (const f of files) {

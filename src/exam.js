@@ -3,7 +3,7 @@
 import { doc, getDoc, setDoc, updateDoc, collection, getDocs, serverTimestamp } from 'firebase/firestore';
 import { db } from './firebase.js';
 import { $, el, bnNum, fmtTime, toDate, isPaid, param, requireUser, setStatus, firebaseErrorBn } from './common.js';
-import { mergeAnswers } from './exam-logic.js';
+import { mergeAnswers, skewFromHeaders } from './exam-logic.js';
 
 const LETTERS = ['ক', 'খ', 'গ', 'ঘ'];
 const SAVE_DELAY_MS = 2500;
@@ -25,15 +25,13 @@ function seededOrder(items, seedText) {
 const serverNow = () => Date.now() + skewMs;
 
 // Server clock from the hosting server's Date header (same site, no extra Firestore read). 0 if it cannot be read.
+// P6 R2-1: a fresh URL each time so the CDN cannot answer from an old copy, and Age is counted if it still does.
 async function measureSkew() {
   try {
     const before = Date.now();
-    const r = await fetch(location.pathname, { method: 'HEAD', cache: 'no-store' });
+    const r = await fetch(`${location.pathname}?clock=${before}`, { method: 'HEAD', cache: 'no-store' });
     const after = Date.now();
-    const d = Date.parse(r.headers.get('date') || '');
-    if (!Number.isFinite(d)) return 0;
-    const sk = d + 500 - Math.round((before + after) / 2); // Date header has 1-second steps
-    return Math.abs(sk) > 2000 ? sk : 0;
+    return skewFromHeaders(r.headers.get('date'), r.headers.get('age'), before, after);
   } catch { return 0; }
 }
 

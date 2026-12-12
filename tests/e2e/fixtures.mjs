@@ -26,5 +26,11 @@ export async function login(page, email, landing = '**/exams.html') {
   await page.fill('#login-form input[name=email]', email);
   await page.fill('#login-form input[name=password]', PW);
   await page.click('#login-form button[type=submit]');
-  await page.waitForURL(landing);
+  // P6 R2 (Claude · claude-opus-5-5 · 2026-12-13 01:07 Asia/Dhaka): the login page's own redirect can abort the
+  // navigation Playwright is watching (net::ERR_ABORTED). Wait again for the same page; any other error still fails.
+  for (let i = 0; ; i += 1) {
+    try { await page.waitForURL(landing); return; } catch (e) {
+      if (i >= 2 || !/ERR_ABORTED|frame was detached/.test(String(e))) throw e;
+    }
+  }
 }

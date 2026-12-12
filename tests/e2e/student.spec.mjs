@@ -72,6 +72,19 @@ test('P6 F9: answers not yet saved to the server come back after a reload on the
   expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('exam_')).length)).toBe(0);
 });
 
+test('P6 R2-3: logging out on a shared phone removes the unsent answer copy', async ({ page }) => {
+  await login(page, 'student06@example.test');
+  await page.locator('[data-exam="ex-live"]').getByRole('link', { name: 'পরীক্ষা দিন' }).click();
+  await page.click('#start');
+  await expect(page.locator('.question')).toHaveCount(10);
+  await page.locator('.question').nth(0).locator('.option').nth(3).click();
+  const count = () => page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('exam_')).length);
+  expect(await count()).toBe(1);
+  await page.click('text=বের হন');
+  await expect(page).toHaveURL(/login/);
+  expect(await count()).toBe(0);
+});
+
 test('expired student sees access off and cannot start', async ({ page }) => {
   await login(page, 'student20@example.test');
   await expect(page.locator('#access')).toContainText('চালু নেই');

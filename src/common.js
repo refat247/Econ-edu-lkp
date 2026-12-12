@@ -5,6 +5,7 @@ import { auth, db } from './firebase.js';
 
 export { BN, bnNum, $, el, fmtTime, toDate, isPaid, setStatus } from './ui.js';
 import { $, el } from './ui.js';
+import { examBackupKeys } from './exam-logic.js';
 
 export function firebaseErrorBn(e) {
   const code = e?.code || '';
@@ -44,12 +45,18 @@ export function requireUser() {
   });
 }
 
+// P6 R2-3 (Claude · claude-opus-5-5 · 2026-12-13 01:05 Asia/Dhaka): on a shared phone, logging out removes
+// this student's unsent answer copies. Answers already autosaved stay safe on the server.
+function clearExamBackups(uid) {
+  try { for (const k of examBackupKeys(Object.keys(localStorage), uid)) localStorage.removeItem(k); } catch { /* storage blocked */ }
+}
+
 function renderHeader(profile) {
   const slot = $('#who');
   if (!slot) return;
   slot.replaceChildren(
     el('span', { class: 'who-name' }, profile?.displayName || ''),
-    el('button', { type: 'button', class: 'link', onclick: async () => { await signOut(auth); location.replace('login.html'); } }, 'বের হন'),
+    el('button', { type: 'button', class: 'link', onclick: async () => { clearExamBackups(auth.currentUser?.uid); await signOut(auth); location.replace('login.html'); } }, 'বের হন'),
   );
 }
 
