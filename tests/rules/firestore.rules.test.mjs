@@ -117,6 +117,14 @@ describe('US1 acceptance 3 — result: own score and batch average only', () => 
     await assertSucceeds(as(env, PAID).collection('attempts').where('uid', '==', PAID).get());
     await assertFails(as(env, PAID).collection('attempts').get());
   });
+  it('student can check own not-yet-started attempt (missing doc)', async () => {
+    const snap = await assertSucceeds(as(env, PAID).doc(`attempts/ex-upcoming_${PAID}`).get());
+    expect(snap.exists).toBe(false);
+  });
+  it('NEG: student cannot probe another student missing attempt', async () => {
+    await assertFails(as(env, PAID).doc(`attempts/ex-upcoming_${GROUPS.paidHscY2[1]}`).get());
+    await assertFails(as(env, PAID).doc(`attempts/ex-upcoming_x_${PAID}`).get());
+  });
   it('NEG: student cannot read another student attempt', async () => {
     await assertFails(as(env, PAID).doc(`attempts/ex-released_${GROUPS.paidHscY2[1]}`).get());
   });

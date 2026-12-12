@@ -1,0 +1,37 @@
+<!doctype html>
+<!-- Writer: Claude · model claude-opus-5-5 · 2026-12-12 23:45 Asia/Dhaka · Reason: P2 page (plain design; P5 adds the real look) -->
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>পরীক্ষা · অর্থনীতি পাঠ (নমুনা)</title>
+<link rel="stylesheet" href="assets/app.css">
+<script type="module" src="assets/exam.js"></script>
+</head>
+<body>
+<header class="top"><a class="brand" href="index.html">অর্থনীতি পাঠ</a><nav id="who"></nav></header>
+<main>
+<p><a href="exams.html">← আমার পরীক্ষা</a></p>
+<h1 id="title">পরীক্ষা</h1>
+<p id="meta" class="muted"></p>
+<p id="status" role="status" hidden></p>
+<section id="intro" hidden>
+<ul class="rules">
+<li>শুরু চাপলেই সময় গোনা শুরু হবে, একবারই পরীক্ষা দেওয়া যাবে।</li>
+<li>উত্তর নিজে নিজে সংরক্ষণ হবে। সময় শেষ হলে যা সংরক্ষিত আছে তা-ই জমা হবে।</li>
+<li>ফল শিক্ষক প্রকাশ করলে দেখা যাবে।</li>
+</ul>
+<button id="start" type="button" class="btn primary wide">শুরু করুন</button>
+</section>
+<section id="paper" hidden>
+<div class="bar"><span id="timer" aria-live="polite">--:--</span><span id="answered"></span><span id="save-state" class="muted"></span></div>
+<ol id="questions" class="questions"></ol>
+<button id="submit" type="button" class="btn primary wide">উত্তর জমা দিন</button>
+</section>
+<section id="done" hidden>
+<p id="done-text" class="notice" data-kind="ok"></p>
+<a class="btn" href="exams.html">আমার পরীক্ষা</a>
+</section>
+</main>
+</body>
+</html>

@@ -22,3 +22,7 @@ Java 21+ আর Node 22 লাগে। `demo-` project id মানে কো�
 ## নিয়ম
 - Real data, real Firebase project, deploy: আলাদা owner approval (KOS ECON-EDU-LKP-2026, L2)।
 - Rules বদলালে আগে test, তারপর rules (constitution principle 4)।
+
+## P2 — browser test (ফোনের মাপ 360×740)
+`npm run test:e2e` — emulator চালু করে synthetic seed দেয়, তারপর Playwright দিয়ে login → পরীক্ষা → জমা → ফল দেখা পরীক্ষা করে।
+Playwright-এর নিজস্ব browser download না হলে অন্য Chromium-এর path দিন: `CHROMIUM_PATH=/path/to/chromium npm run test:e2e`।

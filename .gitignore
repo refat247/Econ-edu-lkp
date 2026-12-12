@@ -4,3 +4,7 @@ node_modules/
 firebase-debug*.log
 firestore-debug.log
 ui-debug.log
+public/assets/*.js
+public/assets/*.map
+test-results/
+playwright-report/

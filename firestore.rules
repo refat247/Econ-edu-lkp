@@ -99,7 +99,12 @@ service cloud.firestore {
 
     // ---------- attempts: id = examId_uid, one per student per exam ----------
     match /attempts/{attemptId} {
-      allow get: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      // get: own attempt, or own not-yet-created attempt id (so the exam page can check "started?")
+      allow get: if isAdmin()
+        || (signedIn() && resource != null && resource.data.uid == request.auth.uid)
+        || (signedIn() && resource == null
+            && attemptId.split('_').size() == 2
+            && attemptId.split('_')[1] == request.auth.uid);
       allow list: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
 
       allow create: if isPaid()
