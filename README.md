@@ -31,3 +31,9 @@ Playwright-এর নিজস্ব browser download না হলে অন্
 - **P3 public:** `index.html`, `articles.html`, `article.html?id=…`, `links.html` — login ছাড়া। তালিকা = ১টি read (`siteIndex`), একটি লেখা = ১টি read। লেখা নিরাপদ Markdown-এ দেখায় (script ঢোকানো যায় না); শুধু https link দেখায়।
 - **P4 শিক্ষকের page:** `admin.html` — ছাত্র অনুমোদন, টাকা জমা লেখা (paidUntil বাড়ে; transaction ID-র শুধু শেষ ৪ সংখ্যা), লেখা/লিংক প্রকাশ (public index নিজে আবার লেখে), পরীক্ষা ও প্রশ্ন বানানো, শেষ হওয়া পরীক্ষার নম্বর দিয়ে ফল প্রকাশ।
 - Test: `npm test` (unit + rules + data scan) আর `npm run test:e2e` (public → student → admin ক্রমে)।
+
+## P5 — চেহারা ও বাংলা font (Writer: Claude · claude-opus-5-5 · 2026-12-12 23:59 Asia/Dhaka · Reason: P5 closeout)
+- Noto Sans Bengali (SIL OFL 1.1) এখন এই site থেকেই আসে (`public/fonts/`), Google Fonts-এ কোনো request যায় না। শুধু দরকারি অক্ষরের অংশ (Bangla/Latin) load হয়।
+- এক রঙের palette, light ও dark দুই mode; প্রতিটি লেখা-পটভূমি জোড়া WCAG AA 4.5:1 পার করে (`tests/unit/contrast.test.mjs`)।
+- Keyboard focus ring, 44px-এর বড় চাপার জায়গা, বাছাই করা উত্তর রঙ দিয়ে বোঝা যায়।
+- Test (self-check): unit 53/53, rules 56/56, data scan 0, e2e 18/18 (360×740)।

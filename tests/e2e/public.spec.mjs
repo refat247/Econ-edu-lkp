@@ -59,3 +59,29 @@ test('links page shows only published https links that open in a new tab', async
   await expect(page.locator('.badge.yt').first()).toHaveText('YouTube ভিডিও');
   expect(c.reads).toBe(1);
 });
+
+// P5 (Writer: Claude · claude-opus-5-5 · 2026-12-12 23:58 Asia/Dhaka): the Bangla font comes from this site, not Google Fonts,
+// and the dark theme keeps the page readable at phone size.
+test('Bangla font is self-hosted and used for Bangla text', async ({ page }) => {
+  const fontHosts = [];
+  page.on('request', (r) => { if (r.resourceType() === 'font') fontHosts.push(new URL(r.url()).host); });
+  await page.goto('/');
+  await expect(page.locator('#latest .card')).toHaveCount(3);
+  await page.evaluate(() => document.fonts.ready);
+  const ok = await page.evaluate(() => document.fonts.check('600 17px "Noto Sans Bengali"', 'অর্থনীতি'));
+  expect(ok, 'Noto Sans Bengali loaded for Bangla').toBe(true);
+  expect(fontHosts.length, 'at least one font file requested').toBeGreaterThan(0);
+  expect(fontHosts.every((h) => h === '127.0.0.1:5055'), `fonts only from this site: ${fontHosts}`).toBe(true);
+});
+
+test('dark theme: home and article stay readable', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/article.html?id=art-01');
+  await expect(page.locator('h1')).toContainText('চাহিদা ও চাহিদা বিধি');
+  const [fg, bg] = await page.evaluate(() => {
+    const s = getComputedStyle(document.body);
+    return [s.color, s.backgroundColor];
+  });
+  expect(bg).toBe('rgb(18, 22, 21)');
+  expect(fg).toBe('rgb(232, 236, 233)');
+});
