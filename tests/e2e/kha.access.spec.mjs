@@ -66,3 +66,22 @@ for (const [name, g] of Object.entries(GROUPS)) {
     expect(outside, 'D5 nothing loaded from outside this site and the local emulators').toEqual([]);
   });
 }
+
+// Group খ C10 (Claude · claude-opus-5-5 · 2026-12-14 04:20 Asia/Dhaka): the unslop signature and the score bar are really there.
+test('C10 page title carries the demand-supply underline; result shows own score as a bar', async ({ page }) => {
+  await page.goto('/index.html');
+  const mask = await page.evaluate(() => {
+    const st = getComputedStyle(document.querySelector('h1'), '::after');
+    return st.maskImage || st.webkitMaskImage;
+  });
+  expect(mask).toContain('/assets/underline.svg');
+  expect((await page.request.get('/assets/underline.svg')).status()).toBe(200);
+  await login(page, 'student01@example.test');
+  await page.goto('/result.html?id=ex-released');
+  const bar = page.getByTestId('score-bar');
+  await expect(bar).toHaveAttribute('max', '10');
+  const shown = await page.getByTestId('my-score').textContent();
+  const bn = '০১২৩৪৫৬৭৮৯';
+  const score = Number([...shown.split('/')[0].trim()].map((c) => bn.indexOf(c)).join(''));
+  await expect(bar).toHaveAttribute('value', String(score));
+});

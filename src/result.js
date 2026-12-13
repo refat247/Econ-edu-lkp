@@ -19,6 +19,9 @@ async function main() {
     const total = exam.questionCount * (exam.marksPerQuestion || 1);
     $('#score').replaceChildren(
       el('div', { class: 'big', 'data-testid': 'my-score' }, a.score == null ? 'নম্বর এখনো বসানো হয়নি' : `${bnNum(a.score)} / ${bnNum(total)}`),
+      // Group খ C10 moment (Claude · claude-opus-5-5 · 2026-12-14 04:19 Asia/Dhaka): own score as a short bar
+      a.score == null ? null : el('meter', { min: '0', max: String(total), value: String(Math.max(0, a.score)),
+        'aria-label': `আপনার নম্বর ${bnNum(a.score)}, মোট ${bnNum(total)}`, 'data-testid': 'score-bar' }),
       exam.stats ? el('p', { 'data-testid': 'batch-avg' }, `ব্যাচের গড়: ${bnNum(exam.stats.avg)} (${bnNum(exam.stats.count)} জন)`) : null,
     );
     const [keySnap, qSnap] = await Promise.all([

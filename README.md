@@ -57,3 +57,8 @@ Reviewer: Gemini (run by the owner) re-checked 7bc57cf: PASS-WITH-FIXES, no new 
 - **Test helper:** the e2e login helper now waits again when the login page's own redirect aborts the watched navigation (seen as a random `net::ERR_ABORTED`).
 - **Tests (self-check):** unit 75/75 (6 new), rules 66/66, data scan 0 findings, browser 20/20 at 360×740 (1 new), 3 clean runs in a row. Mutation check: removing the Age line fails 2 unit tests; removing the logout clean-up fails the new browser test.
 - Still emulator only. No Firebase project, no deploy.
+
+<!-- Writer: Claude · model claude-opus-5-5 · 2026-12-14 04:19 Asia/Dhaka · Reason: licence credit for the design method used in group খ C10 -->
+## Credits
+- Design clean-up method: [unslop](https://github.com/heydamir/unslop) by heydamir (commit 896748a), CC BY 4.0. We followed its audit → direction → nine-pass order; no files were copied.
+- Fonts: Noto Sans Bengali and Noto Serif Bengali, SIL Open Font License 1.1 (see `public/fonts/`).

@@ -40,7 +40,7 @@
   --accent: #0c5f58; --accent-ink: #ffffff; --accent-soft: #e3f0ee;
   --ok: #1f6b3b; --ok-soft: #e6f2ea; --warn: #7a4b00; --warn-soft: #fbf0d9; --bad: #9a2a2a; --bad-soft: #fbe9e9;
   --past: #5b6462; --past-soft: #eef0ef;
-  --info-soft: #e7eff3; --focus: #c26a00; --shadow: 0 1px 2px rgba(0,0,0,.06);
+  --info-soft: #e7eff3; --focus: #c26a00; --shadow: none;
   --serif: "Noto Serif Bengali", "Noto Sans Bengali", Georgia, serif;
 }
 @media (prefers-color-scheme: dark) {
@@ -60,43 +60,43 @@ body { margin: 0; font-family: "Noto Sans Bengali", "Hind Siliguri", system-ui, 
   color: var(--ink); background: var(--paper); }
 main { max-width: 680px; margin: 0 auto; padding: 16px; }
 a { color: var(--accent); text-underline-offset: 3px; }
-:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
-h1 { font-family: var(--serif); font-size: 1.55rem; line-height: 1.4; margin: 12px 0 6px; font-weight: 700; }
-h2 { font-family: var(--serif); font-size: 1.18rem; line-height: 1.45; margin: 20px 0 6px; font-weight: 700; }
-h3 { font-size: 1rem; margin: 0; font-weight: 600; }
-.card h2, .card-head h2 { margin: 0; font-size: 1.08rem; }
-.muted { color: var(--muted); font-size: 0.95em; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 8px; }
+h1 { font-family: var(--serif); font-size: 1.5rem; line-height: 1.4; margin: 12px 0 8px; font-weight: 700; }
+h2 { font-family: var(--serif); font-size: 1.25rem; line-height: 1.45; margin: 24px 0 8px; font-weight: 700; }
+h3 { font-size: 1.0625rem; margin: 0; font-weight: 600; }
+.card h2, .card-head h2 { margin: 0; font-size: 1.125rem; }
+.muted { color: var(--muted); font-size: 0.875rem; }
 [hidden] { display: none !important; }
 
 /* ---- Header, nav, footer ---- */
 .top { display: flex; justify-content: space-between; align-items: center; gap: 12px;
-  padding: 6px 16px; border-bottom: 3px solid var(--accent); background: var(--surface); box-shadow: var(--shadow); }
-.brand { font-family: var(--serif); font-weight: 700; font-size: 1.1rem; color: var(--accent); text-decoration: none; padding: 8px 0; white-space: nowrap; }
-.nav, #who { display: flex; gap: 14px; align-items: center; font-size: 15px; flex-wrap: wrap; justify-content: flex-end; }
-.nav a { color: var(--ink); text-decoration: none; padding: 10px 2px; min-height: 44px; display: inline-flex; align-items: center; }
+  padding: 8px 16px; border-bottom: 3px solid var(--accent); background: var(--surface); box-shadow: var(--shadow); }
+.brand { font-family: var(--serif); font-weight: 700; font-size: 1.125rem; color: var(--accent); text-decoration: none; padding: 8px 0; white-space: nowrap; }
+.nav, #who { display: flex; gap: 16px; align-items: center; font-size: 14px; flex-wrap: wrap; justify-content: flex-end; }
+.nav a { color: var(--ink); text-decoration: none; padding: 12px 2px; min-height: 44px; display: inline-flex; align-items: center; }
 .nav a:hover, .nav a[aria-current=page] { color: var(--accent); box-shadow: inset 0 -2px 0 var(--accent); }
-.foot { max-width: 680px; margin: 28px auto; padding: 16px; font-size: 14px; border-top: 1px solid var(--line); }
+.foot { max-width: 680px; margin: 32px auto; padding: 16px; font-size: 14px; border-top: 1px solid var(--line); }
 
 /* ---- Buttons and controls ---- */
-.btn { display: inline-flex; align-items: center; justify-content: center; padding: 10px 18px; min-height: 44px;
-  border: 1px solid var(--accent); border-radius: 10px; background: var(--surface); color: var(--accent);
+.btn { display: inline-flex; align-items: center; justify-content: center; padding: 12px 16px; min-height: 44px;
+  border: 1px solid var(--accent); border-radius: 8px; background: var(--surface); color: var(--accent);
   font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
 .btn.primary { background: var(--accent); color: var(--accent-ink); }
 .btn.wide { width: 100%; margin: 8px 0; }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
 button.link { background: none; border: 0; color: var(--accent); font: inherit; cursor: pointer; padding: 8px 0; min-height: 44px; }
-.stack { display: grid; gap: 10px; margin: 10px 0; }
+.stack { display: grid; gap: 12px; margin: 12px 0; }
 label { display: grid; gap: 4px; }
 input[type=email], input[type=password], input:not([type]), select, textarea, input[type=datetime-local], input[inputmode] {
-  font: inherit; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); max-width: 100%; }
+  font: inherit; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); max-width: 100%; }
 textarea { width: 100%; }
-details { margin: 12px 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+details { margin: 12px 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
 summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; } /* P6 F11: 44px tap target */
-fieldset { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin: 0; min-width: 0; }
+fieldset { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin: 0; min-width: 0; }
 label.check { display: flex; gap: 8px; align-items: center; min-height: 44px; }
 
 /* ---- Notices ---- */
-#status, .notice { padding: 10px 12px; border-radius: 10px; background: var(--info-soft); color: var(--ink); }
+#status, .notice { padding: 12px 12px; border-radius: 8px; background: var(--info-soft); color: var(--ink); }
 #status[data-kind=error] { background: var(--bad-soft); color: var(--bad); }
 .notice[data-kind=warn], #status[data-kind=warn] { background: var(--warn-soft); color: var(--warn); }
 .notice[data-kind=ok], #status[data-kind=ok] { background: var(--ok-soft); color: var(--ok); }
@@ -104,52 +104,52 @@ label.check { display: flex; gap: 8px; align-items: center; min-height: 44px; }
 
 /* ---- Cards and badges ---- */
 .cards { list-style: none; padding: 0; display: grid; gap: 12px; }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; box-shadow: var(--shadow); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; box-shadow: var(--shadow); }
 .card a { overflow-wrap: anywhere; }
 .card-head { display: flex; justify-content: space-between; gap: 8px; align-items: start; }
-.badge { font-size: 13px; padding: 2px 10px; border-radius: 99px; background: var(--info-soft); color: var(--ink); white-space: nowrap; }
+.badge { font-size: 14px; padding: 2px 12px; border-radius: 99px; background: var(--info-soft); color: var(--ink); white-space: nowrap; }
 .badge.live { background: var(--ok-soft); color: var(--ok); }
 .badge.released { background: var(--accent-soft); color: var(--accent); }
 .badge.upcoming { background: var(--warn-soft); color: var(--warn); }
 .badge.yt { background: var(--bad-soft); color: var(--bad); }
 .chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
-.chip { font: inherit; padding: 6px 14px; min-height: 44px; border: 1px solid var(--line); border-radius: 99px;
+.chip { font: inherit; padding: 8px 16px; min-height: 44px; border: 1px solid var(--line); border-radius: 99px;
   background: var(--surface); color: var(--ink); cursor: pointer; }
 .chip[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 
 /* ---- Home hero ---- */
-.hero { margin: 8px 0 18px; padding: 18px 16px; border-radius: 14px; background: var(--accent-soft); border: 1px solid var(--line); }
-.hero h1 { margin-top: 0; color: var(--accent); }
-.hero p:last-child { margin-bottom: 0; display: flex; gap: 10px; flex-wrap: wrap; }
+.hero { margin: 8px 0 24px; padding: 0 0 16px; border-bottom: 1px solid var(--line); }
+.hero h1 { margin-top: 0; }
+.hero p:last-child { margin-bottom: 0; display: flex; gap: 12px; flex-wrap: wrap; }
 
 /* ---- Exam ---- */
 .bar { position: sticky; top: 0; display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 8px 0;
   background: var(--paper); border-bottom: 1px solid var(--line); z-index: 1; flex-wrap: wrap; }
-#timer { font-size: 1.3rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+#timer { font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 #timer[data-low=yes] { color: var(--bad); }
 .questions { padding-left: 0; list-style: none; }
-.question, .review { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin: 12px 0; }
+.question, .review { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; margin: 12px 0; }
 .review.ok { border-left: 5px solid var(--ok); } .review.wrong { border-left: 5px solid var(--bad); } .review.none { border-left: 5px solid var(--past); }
 .review-head { display: flex; justify-content: flex-end; margin-bottom: 4px; }
 .stem { font-weight: 600; margin-top: 0; }
 .options { display: grid; gap: 8px; }
-.option { display: flex; gap: 10px; align-items: center; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px;
+.option { display: flex; gap: 12px; align-items: center; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px;
   min-height: 48px; cursor: pointer; }
 .option:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
 .option input { width: 20px; height: 20px; accent-color: var(--accent); flex: none; }
-.score .big { font-size: 2.2rem; font-weight: 700; color: var(--accent); }
-.rules { padding-left: 20px; }
+.score .big { font-size: 2.25rem; font-weight: 700; color: var(--accent); }
+.rules { padding-left: 24px; }
 
 /* ---- Article text ---- */
-.prose { font-size: 1.05rem; max-width: 65ch; } /* group খ C3: comfortable line length */
+.prose { font-size: 1.0625rem; max-width: 65ch; } /* group খ C3: comfortable line length */
 .prose h2, .prose h3 { font-family: var(--serif); }
-.prose h2 { font-size: 1.22rem; margin: 22px 0 8px; } .prose h3 { font-size: 1.06rem; margin: 18px 0 6px; }
-.prose blockquote { margin: 14px 0; padding: 8px 14px; border-left: 4px solid var(--accent); background: var(--surface); border-radius: 0 8px 8px 0; }
+.prose h2 { font-size: 1.25rem; margin: 24px 0 8px; } .prose h3 { font-size: 1.125rem; margin: 16px 0 8px; }
+.prose blockquote { margin: 16px 0; padding: 8px 16px; border-left: 4px solid var(--accent); background: var(--surface); border-radius: 0 8px 8px 0; }
 .prose a { overflow-wrap: anywhere; }
 .prose li { margin: 4px 0; }
 
 /* ---- Teacher page ---- */
-.qedit { background: var(--paper); display: grid; gap: 8px; margin: 10px 0; }
+.qedit { background: var(--paper); display: grid; gap: 8px; margin: 12px 0; }
 .opt-edit { display: flex; gap: 8px; align-items: center; } .opt-edit input:not([type=radio]) { flex: 1; min-width: 0; }
 .opt-edit input[type=radio] { width: 22px; height: 22px; accent-color: var(--accent); }
 .opt-edit .tick { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; cursor: pointer; }
@@ -158,23 +158,34 @@ label.check { display: flex; gap: 8px; align-items: center; min-height: 44px; }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
 
 /* ---- Skip link (map C14, 2026-12-13 02:30 Asia/Dhaka): hidden until keyboard focus, then shown at the top ---- */
-.skip { position: absolute; left: 8px; top: -60px; z-index: 10; padding: 10px 14px; min-height: 44px; display: inline-flex; align-items: center;
-  background: var(--surface); color: var(--accent); border: 2px solid var(--accent); border-radius: 10px; }
+.skip { position: absolute; left: 8px; top: -60px; z-index: 10; padding: 12px 16px; min-height: 44px; display: inline-flex; align-items: center;
+  background: var(--surface); color: var(--accent); border: 2px solid var(--accent); border-radius: 8px; }
 .skip:focus { top: 8px; }
 main:focus { outline: none; }
 
 /* ---- Group খ C6 (2026-12-14 03:51 Asia/Dhaka): a status tag always carries its word; the dot is decoration only ---- */
-.badge, .tag { display: inline-flex; align-items: center; gap: 6px; }
+.badge, .tag { display: inline-flex; align-items: center; gap: 8px; }
 .badge::before, .tag::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
-.tag { font-size: 13px; font-weight: 600; padding: 2px 10px; border-radius: 99px; white-space: nowrap; }
+.tag { font-size: 14px; font-weight: 600; padding: 2px 12px; border-radius: 99px; white-space: nowrap; }
 .tag.ok { background: var(--ok-soft); color: var(--ok); }
 .tag.wrong { background: var(--bad-soft); color: var(--bad); }
 .tag.none { background: var(--past-soft); color: var(--past); }
 
 /* ---- Group খ C9 (2026-12-14 04:10 Asia/Dhaka): teacher form error summary, at the top of the form ---- */
-.error-summary { border: 2px solid var(--bad); border-radius: 10px; padding: 10px 14px; background: var(--bad-soft); color: var(--ink); }
+.error-summary { border: 2px solid var(--bad); border-radius: 8px; padding: 12px 16px; background: var(--bad-soft); color: var(--ink); }
 .error-summary:focus { outline: 3px solid var(--focus); outline-offset: 2px; }
 .error-summary h3 { color: var(--bad); margin: 0 0 4px; }
-.error-summary ul { margin: 0; padding-left: 20px; }
+.error-summary ul { margin: 0; padding-left: 24px; }
 .error-summary button.link { color: var(--bad); text-decoration: underline; text-align: left; min-height: 44px; }
 [aria-invalid=true] { border-color: var(--bad) !important; border-width: 2px; }
+
+/* ---- Group খ C10 unslop passes (Claude · claude-opus-5-5 · 2026-12-14 04:18 Asia/Dhaka; owner approved the direction 04:17).
+   Method: heydamir/unslop @896748a, CC BY 4.0. Spacing 4/8/12/16/24/32px, six font sizes, two radii, no card shadow. ---- */
+/* Signature: a small demand-and-supply cross under page titles, drawn from /assets/underline.svg and coloured by the accent */
+h1::after { content: ""; display: block; width: 72px; height: 14px; margin-top: 8px; background: var(--accent);
+  -webkit-mask: url(underline.svg) no-repeat left center / contain; mask: url(underline.svg) no-repeat left center / contain; }
+/* Moment: own score as a short bar on the result page (a native meter, read out by screen readers) */
+.score meter { display: block; width: 100%; max-width: 320px; height: 12px; margin: 8px 0 4px; }
+.score meter::-webkit-meter-bar { background: var(--line); border: 0; border-radius: 99px; height: 12px; }
+.score meter::-webkit-meter-optimum-value, .score meter::-webkit-meter-suboptimum-value, .score meter::-webkit-meter-even-less-good-value {
+  background: var(--accent); border-radius: 99px; }
