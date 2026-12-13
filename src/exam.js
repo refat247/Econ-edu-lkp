@@ -150,12 +150,15 @@ async function save() {
   }
 }
 
+let lastMinuteWarned = false;
 function tick() {
   if (submitted) return;
   const left = Math.max(0, deadline - serverNow());
   const m = Math.floor(left / 60000), s = Math.floor((left % 60000) / 1000);
   $('#timer').textContent = `${bnNum(String(m).padStart(2, '0'))}:${bnNum(String(s).padStart(2, '0'))}`;
   $('#timer').dataset.low = left < 60000 ? 'yes' : 'no';
+  // Group খ C7 (Claude · claude-opus-5-5 · 2026-12-14 03:51 Asia/Dhaka): one spoken + written warning when one minute is left.
+  if (left > 0 && left < 60000 && !lastMinuteWarned) { lastMinuteWarned = true; setStatus('আর ১ মিনিট বাকি। উত্তরগুলো দেখে নিন।', 'warn'); }
   if (left <= 0) return submit(true);
   setTimeout(tick, 500);
 }

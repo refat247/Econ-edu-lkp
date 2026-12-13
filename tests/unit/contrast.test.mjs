@@ -23,6 +23,8 @@ const pairs = [
   ['ink', 'paper'], ['ink', 'surface'], ['muted', 'paper'], ['muted', 'surface'], ['accent', 'paper'], ['accent', 'surface'],
   ['accent-ink', 'accent'], ['accent', 'accent-soft'], ['ink', 'accent-soft'], ['ok', 'ok-soft'], ['warn', 'warn-soft'],
   ['bad', 'bad-soft'], ['bad', 'surface'], ['ink', 'info-soft'], ['muted', 'accent-soft'],
+  // group খ (Claude · claude-opus-5-5 · 2026-12-14 03:51 Asia/Dhaka): grey 'not answered' tag, ok tag on its soft fill
+  ['past', 'past-soft'], ['past', 'surface'], ['ok', 'surface'],
 ];
 
 describe('colour contrast (WCAG AA 4.5:1)', () => {
@@ -39,10 +41,11 @@ describe('colour contrast (WCAG AA 4.5:1)', () => {
 describe('self-hosted font files', () => {
   it('every url() in app.css exists under public/', () => {
     const urls = [...css.matchAll(/url\(\.\.\/([^)]+)\)/g)].map((m) => m[1]);
-    expect(urls.length).toBe(6);
+    expect(urls.length).toBe(8); // 6 sans + 2 serif (group খ, 2026-12-14)
     for (const u of urls) expect(existsSync(`public/${u}`), u).toBe(true);
   });
   it('licence file ships with the fonts', () => {
     expect(readFileSync('public/fonts/OFL-LICENSE.txt', 'utf8')).toMatch(/SIL OPEN FONT LICENSE/i);
+    expect(readFileSync('public/fonts/OFL-LICENSE-noto-serif-bengali.txt', 'utf8')).toMatch(/SIL OPEN FONT LICENSE/i);
   });
 });

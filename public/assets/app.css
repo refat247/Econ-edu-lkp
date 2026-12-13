@@ -1,3 +1,6 @@
+/* Writer: Claude · model claude-opus-5-5 · 2026-12-14 03:51 Asia/Dhaka · Reason: group খ design (owner's go 2026-12-14 03:47,
+   QUALITY_RUBRIC v1.0 FROZEN) — Noto Serif Bengali headings served from this site (B3/D5), Ivory paper tokens from the
+   approved sample, 65ch article measure, status tags that say their meaning in words (C6), result verdict labels (C1). */
 /* Writer: Claude · model claude-opus-5-5 · 2026-12-12 23:55 Asia/Dhaka · Reason: P5 look — self-hosted Noto Sans Bengali,
    one colour palette (light + dark, contrast checked by tests/unit/contrast.test.mjs), focus rings, phone-first spacing.
    Replaces the P2–P4 plain styles; every class used by the pages is kept. */
@@ -22,19 +25,30 @@
   src: url(../fonts/noto-sans-bengali-latin-700-normal.woff2) format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 
+/* ---- Group খ: Noto Serif Bengali 700 for headings only (SIL OFL 1.1, /fonts/OFL-LICENSE-noto-serif-bengali.txt), self-hosted ---- */
+@font-face { font-family: "Noto Serif Bengali"; font-style: normal; font-display: swap; font-weight: 700;
+  src: url(../fonts/noto-serif-bengali-bengali-700-normal.woff2) format("woff2");
+  unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1; }
+@font-face { font-family: "Noto Serif Bengali"; font-style: normal; font-display: swap; font-weight: 700;
+  src: url(../fonts/noto-serif-bengali-latin-700-normal.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
 /* ---- Colours (pairs checked for WCAG AA 4.5:1 in tests/unit/contrast.test.mjs) ---- */
 :root {
   color-scheme: light dark;
-  --paper: #f6f4ee; --surface: #ffffff; --ink: #1c1f1e; --muted: #535a57; --line: #d6dad4;
-  --accent: #0c5a53; --accent-ink: #ffffff; --accent-soft: #e2efec;
-  --ok: #22603a; --ok-soft: #e6f2ea; --warn: #774a00; --warn-soft: #fbf0d9; --bad: #9a2a2a; --bad-soft: #fbe9e9;
+  --paper: #faf9f6; --surface: #ffffff; --ink: #132220; --muted: #394e4b; --line: #ddd9cf;
+  --accent: #0c5f58; --accent-ink: #ffffff; --accent-soft: #e3f0ee;
+  --ok: #1f6b3b; --ok-soft: #e6f2ea; --warn: #7a4b00; --warn-soft: #fbf0d9; --bad: #9a2a2a; --bad-soft: #fbe9e9;
+  --past: #5b6462; --past-soft: #eef0ef;
   --info-soft: #e7eff3; --focus: #c26a00; --shadow: 0 1px 2px rgba(0,0,0,.06);
+  --serif: "Noto Serif Bengali", "Noto Sans Bengali", Georgia, serif;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --paper: #121615; --surface: #1b2220; --ink: #e8ece9; --muted: #a8b2ae; --line: #34413d;
     --accent: #72c7bb; --accent-ink: #0a1f1c; --accent-soft: #1f3330;
     --ok: #8fd1a3; --ok-soft: #1c2f24; --warn: #f0c46c; --warn-soft: #33290f; --bad: #f2a0a0; --bad-soft: #3a1d1d;
+    --past: #b8c0bd; --past-soft: #262d2b;
     --info-soft: #1d2a30; --focus: #ffb347; --shadow: none;
   }
 }
@@ -47,8 +61,8 @@ body { margin: 0; font-family: "Noto Sans Bengali", "Hind Siliguri", system-ui, 
 main { max-width: 680px; margin: 0 auto; padding: 16px; }
 a { color: var(--accent); text-underline-offset: 3px; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
-h1 { font-size: 1.5rem; line-height: 1.35; margin: 12px 0 6px; font-weight: 700; }
-h2 { font-size: 1.15rem; line-height: 1.4; margin: 20px 0 6px; font-weight: 700; }
+h1 { font-family: var(--serif); font-size: 1.55rem; line-height: 1.4; margin: 12px 0 6px; font-weight: 700; }
+h2 { font-family: var(--serif); font-size: 1.18rem; line-height: 1.45; margin: 20px 0 6px; font-weight: 700; }
 h3 { font-size: 1rem; margin: 0; font-weight: 600; }
 .card h2, .card-head h2 { margin: 0; font-size: 1.08rem; }
 .muted { color: var(--muted); font-size: 0.95em; }
@@ -57,7 +71,7 @@ h3 { font-size: 1rem; margin: 0; font-weight: 600; }
 /* ---- Header, nav, footer ---- */
 .top { display: flex; justify-content: space-between; align-items: center; gap: 12px;
   padding: 6px 16px; border-bottom: 3px solid var(--accent); background: var(--surface); box-shadow: var(--shadow); }
-.brand { font-weight: 700; font-size: 1.1rem; color: var(--accent); text-decoration: none; padding: 8px 0; white-space: nowrap; }
+.brand { font-family: var(--serif); font-weight: 700; font-size: 1.1rem; color: var(--accent); text-decoration: none; padding: 8px 0; white-space: nowrap; }
 .nav, #who { display: flex; gap: 14px; align-items: center; font-size: 15px; flex-wrap: wrap; justify-content: flex-end; }
 .nav a { color: var(--ink); text-decoration: none; padding: 10px 2px; min-height: 44px; display: inline-flex; align-items: center; }
 .nav a:hover, .nav a[aria-current=page] { color: var(--accent); box-shadow: inset 0 -2px 0 var(--accent); }
@@ -115,7 +129,8 @@ label.check { display: flex; gap: 8px; align-items: center; min-height: 44px; }
 #timer[data-low=yes] { color: var(--bad); }
 .questions { padding-left: 0; list-style: none; }
 .question, .review { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin: 12px 0; }
-.review.ok { border-left: 5px solid var(--ok); } .review.wrong { border-left: 5px solid var(--bad); }
+.review.ok { border-left: 5px solid var(--ok); } .review.wrong { border-left: 5px solid var(--bad); } .review.none { border-left: 5px solid var(--past); }
+.review-head { display: flex; justify-content: flex-end; margin-bottom: 4px; }
 .stem { font-weight: 600; margin-top: 0; }
 .options { display: grid; gap: 8px; }
 .option { display: flex; gap: 10px; align-items: center; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px;
@@ -126,7 +141,8 @@ label.check { display: flex; gap: 8px; align-items: center; min-height: 44px; }
 .rules { padding-left: 20px; }
 
 /* ---- Article text ---- */
-.prose { font-size: 1.05rem; }
+.prose { font-size: 1.05rem; max-width: 65ch; } /* group খ C3: comfortable line length */
+.prose h2, .prose h3 { font-family: var(--serif); }
 .prose h2 { font-size: 1.22rem; margin: 22px 0 8px; } .prose h3 { font-size: 1.06rem; margin: 18px 0 6px; }
 .prose blockquote { margin: 14px 0; padding: 8px 14px; border-left: 4px solid var(--accent); background: var(--surface); border-radius: 0 8px 8px 0; }
 .prose a { overflow-wrap: anywhere; }
@@ -146,3 +162,11 @@ label.check { display: flex; gap: 8px; align-items: center; min-height: 44px; }
   background: var(--surface); color: var(--accent); border: 2px solid var(--accent); border-radius: 10px; }
 .skip:focus { top: 8px; }
 main:focus { outline: none; }
+
+/* ---- Group খ C6 (2026-12-14 03:51 Asia/Dhaka): a status tag always carries its word; the dot is decoration only ---- */
+.badge, .tag { display: inline-flex; align-items: center; gap: 6px; }
+.badge::before, .tag::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
+.tag { font-size: 13px; font-weight: 600; padding: 2px 10px; border-radius: 99px; white-space: nowrap; }
+.tag.ok { background: var(--ok-soft); color: var(--ok); }
+.tag.wrong { background: var(--bad-soft); color: var(--bad); }
+.tag.none { background: var(--past-soft); color: var(--past); }

@@ -4,6 +4,7 @@ import { db } from './firebase.js';
 import { $, el, bnNum, param, requireUser, setStatus, firebaseErrorBn } from './common.js';
 
 const LETTERS = ['ক', 'খ', 'গ', 'ঘ'];
+const VERDICT = { ok: 'সঠিক', wrong: 'ভুল', none: 'উত্তর দেওয়া হয়নি' };
 
 async function main() {
   const { user } = await requireUser();
@@ -29,10 +30,13 @@ async function main() {
     $('#review').replaceChildren(...qs.map((q) => {
       const mine = a.answers?.[q.id];
       const right = key.answers[q.id];
-      const ok = mine === right;
-      return el('li', { class: `review ${ok ? 'ok' : 'wrong'}` },
+      // Group খ C1/C6 (Claude · claude-opus-5-5 · 2026-12-14 03:50 Asia/Dhaka): the state is said in words, not by colour alone.
+      const state = mine == null ? 'none' : mine === right ? 'ok' : 'wrong';
+      return el('li', { class: `review ${state}`, 'data-state': state },
+        el('div', { class: 'review-head' },
+          el('span', { class: `tag ${state}`, 'data-testid': 'verdict' }, VERDICT[state])),
         el('p', { class: 'stem' }, q.stem_bn),
-        el('p', {}, `আপনার উত্তর: ${mine == null ? 'দেননি' : `${LETTERS[mine]}. ${q.options_bn[mine]}`}`),
+        el('p', {}, `আপনার উত্তর: ${mine == null ? 'উত্তর দেওয়া হয়নি' : `${LETTERS[mine]}. ${q.options_bn[mine]}`}`),
         el('p', {}, `সঠিক উত্তর: ${LETTERS[right]}. ${q.options_bn[right]}`),
         key.explanations_bn?.[q.id] ? el('p', { class: 'muted' }, key.explanations_bn[q.id]) : null);
     }));
