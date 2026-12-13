@@ -170,3 +170,11 @@ main:focus { outline: none; }
 .tag.ok { background: var(--ok-soft); color: var(--ok); }
 .tag.wrong { background: var(--bad-soft); color: var(--bad); }
 .tag.none { background: var(--past-soft); color: var(--past); }
+
+/* ---- Group খ C9 (2026-12-14 04:10 Asia/Dhaka): teacher form error summary, at the top of the form ---- */
+.error-summary { border: 2px solid var(--bad); border-radius: 10px; padding: 10px 14px; background: var(--bad-soft); color: var(--ink); }
+.error-summary:focus { outline: 3px solid var(--focus); outline-offset: 2px; }
+.error-summary h3 { color: var(--bad); margin: 0 0 4px; }
+.error-summary ul { margin: 0; padding-left: 20px; }
+.error-summary button.link { color: var(--bad); text-decoration: underline; text-align: left; min-height: 44px; }
+[aria-invalid=true] { border-color: var(--bad) !important; border-width: 2px; }

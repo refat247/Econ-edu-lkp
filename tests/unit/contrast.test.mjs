@@ -24,7 +24,7 @@ const pairs = [
   ['accent-ink', 'accent'], ['accent', 'accent-soft'], ['ink', 'accent-soft'], ['ok', 'ok-soft'], ['warn', 'warn-soft'],
   ['bad', 'bad-soft'], ['bad', 'surface'], ['ink', 'info-soft'], ['muted', 'accent-soft'],
   // group খ (Claude · claude-opus-5-5 · 2026-12-14 03:51 Asia/Dhaka): grey 'not answered' tag, ok tag on its soft fill
-  ['past', 'past-soft'], ['past', 'surface'], ['ok', 'surface'],
+  ['past', 'past-soft'], ['past', 'surface'], ['ok', 'surface'], ['ink', 'bad-soft'],
 ];
 
 describe('colour contrast (WCAG AA 4.5:1)', () => {
