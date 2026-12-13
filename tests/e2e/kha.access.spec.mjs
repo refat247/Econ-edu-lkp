@@ -75,7 +75,9 @@ test('C10 page title carries the demand-supply underline; result shows own score
     return st.maskImage || st.webkitMaskImage;
   });
   expect(mask).toContain('/assets/underline.svg');
-  expect((await page.request.get('/assets/underline.svg')).status()).toBe(200);
+  const svg = await page.request.get('/assets/underline.svg');
+  expect(svg.status()).toBe(200);
+  expect(svg.headers()['content-type']).toContain('image/svg+xml'); // a mask only draws an image served as SVG
   await login(page, 'student01@example.test');
   await page.goto('/result.html?id=ex-released');
   const bar = page.getByTestId('score-bar');

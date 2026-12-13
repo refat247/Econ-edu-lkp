@@ -13,7 +13,7 @@ base['Content-Security-Policy'] = base['Content-Security-Policy']
   .replace('frame-src ', 'frame-src http://127.0.0.1:9099 ')
   .replace('; upgrade-insecure-requests', '');
 delete base['Strict-Transport-Security'];
-const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.map': 'application/json', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml' };
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.map': 'application/json', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml', '.svg': 'image/svg+xml' }; // .svg: group খ C10 underline, 2026-12-14 04:21 Asia/Dhaka (Claude · claude-opus-5-5)
 
 http.createServer((req, res) => {
   let p = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');
