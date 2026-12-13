@@ -24,6 +24,42 @@ let batches = {};
 
 const say = (text, kind = 'ok') => { setStatus(text, kind); window.scrollTo({ top: 0 }); };
 const fail = (e) => { console.warn(e); say(firebaseErrorBn(e), 'error'); };
+
+// Group খ C9 (Claude · claude-opus-5-5 · 2026-12-14 04:10 Asia/Dhaka): when a teacher form has mistakes, a summary box at the
+// top of that form lists each one; pressing a line moves to the field. The short line in #status stays as before.
+const BN_DIGIT = { '০': 0, '১': 1, '২': 2, '৩': 3, '৪': 4, '৫': 5, '৬': 6, '৭': 7, '৮': 8, '৯': 9 };
+const fromBn = (t) => Number([...t].map((c) => (c in BN_DIGIT ? BN_DIGIT[c] : c)).join(''));
+function fieldFor(form, text) {
+  const q = text.match(/^প্রশ্ন ([০-৯]+):/);
+  if (q) return form.querySelectorAll('#questions-edit .qedit [name=stem]')[fromBn(q[1]) - 1] || null;
+  const rules = [
+    [/batch/, '[name=batch]'], [/শেষের সময়/, '[name=end]'], [/শুরু ও শেষ/, '[name=start]'],
+    [/মিনিট|পরীক্ষার সময়/, '[name=duration]'], [/অন্তত একটি প্রশ্ন|সর্বোচ্চ/, '#add-question'],
+    [/টাকার/, '[name=amount]'], [/কীভাবে/, '[name=method]'], [/Transaction/, '[name=ref]'], [/মাস/, '[name=months]'],
+    [/https|ঠিকানা/, '[name=url]'], [/লেখা অনেক বড়/, '[name=body]'], [/নাম|শিরোনাম/, '[name=title]'],
+  ];
+  for (const [re, sel] of rules) if (re.test(text)) return form.querySelector(sel);
+  return null;
+}
+function clearErrors(form) {
+  form.querySelector(':scope > .error-summary')?.remove();
+  form.querySelectorAll('[aria-invalid=true]').forEach((x) => x.removeAttribute('aria-invalid'));
+}
+function showErrors(form, errs) {
+  say(errs.join('। '), 'warn');
+  clearErrors(form);
+  const box = el('div', { class: 'error-summary', role: 'alert', tabindex: '-1', 'data-testid': 'error-summary' },
+    el('h3', {}, `${bnNum(errs.length)}টি জিনিস ঠিক করুন`),
+    el('ul', {}, ...errs.map((t) => {
+      const target = fieldFor(form, t);
+      if (target && target.tagName !== 'BUTTON') target.setAttribute('aria-invalid', 'true');
+      return el('li', {}, target
+        ? el('button', { type: 'button', class: 'link', onclick: () => { target.scrollIntoView({ block: 'center' }); target.focus(); } }, t)
+        : t);
+    })));
+  form.prepend(box);
+  box.focus();
+}
 const pad = (n) => String(n).padStart(2, '0');
 const toInput = toDhakaInput;
 const fromInput = fromDhakaInput;
@@ -92,7 +128,8 @@ function paymentForm(u) {
     const fd = new FormData(f);
     const p = { amountBDT: Number(String(fd.get('amount')).trim()), method: fd.get('method'), refLast4: normRef(fd.get('ref')), months: Number(fd.get('months')) };
     const errs = checkPayment(p);
-    if (errs.length) { say(errs.join('। '), 'warn'); return; }
+    if (errs.length) { showErrors(f, errs); return; }
+    clearErrors(f);
     const { coversFrom, coversTo } = extendPaid(u.paidUntil, new Date(), p.months);
     try {
       const batch = writeBatch(db);
@@ -136,6 +173,7 @@ async function loadContent() {
 function editArticle(a = {}) {
   const f = $('#article-form');
   f.reset();
+  clearErrors(f);
   f.elements.id.value = a.id || '';
   f.elements.title.value = a.title_bn || '';
   f.elements.summary.value = a.summary_bn || '';
@@ -153,8 +191,11 @@ async function saveArticle(ev) {
   const f = ev.target;
   const v = (k) => String(f.elements[k].value || '').trim();
   const body = f.elements.body.value;
-  if (!v('title')) { say('লেখার শিরোনাম দিন।', 'warn'); return; }
-  if (new Blob([body]).size > 200000) { say('লেখা অনেক বড় (২০০ KB-এর বেশি)। দুই ভাগে ভাগ করুন।', 'warn'); return; }
+  const aErrs = [];
+  if (!v('title')) aErrs.push('লেখার শিরোনাম দিন');
+  if (new Blob([body]).size > 200000) aErrs.push('লেখা অনেক বড় (২০০ KB-এর বেশি)। দুই ভাগে ভাগ করুন');
+  if (aErrs.length) { showErrors(f, aErrs); return; }
+  clearErrors(f);
   try {
     let id = v('id');
     let existing = null;
@@ -182,6 +223,7 @@ async function saveArticle(ev) {
 function editLink(l = {}) {
   const f = $('#link-form');
   f.reset();
+  clearErrors(f);
   f.elements.id.value = l.id || '';
   f.elements.title.value = l.title_bn || '';
   f.elements.url.value = l.url || '';
@@ -197,8 +239,11 @@ async function saveLink(ev) {
   const f = ev.target;
   const v = (k) => String(f.elements[k].value || '').trim();
   const kind = linkKind(v('url'));
-  if (!v('title')) { say('লিংকের নাম দিন।', 'warn'); return; }
-  if (!kind) { say('ঠিকানা https:// দিয়ে শুরু হতে হবে (যেমন https://www.youtube.com/...)।', 'warn'); return; }
+  const lErrs = [];
+  if (!v('title')) lErrs.push('লিংকের নাম দিন');
+  if (!kind) lErrs.push('ঠিকানা https:// দিয়ে শুরু হতে হবে (যেমন https://www.youtube.com/...)');
+  if (lErrs.length) { showErrors(f, lErrs); return; }
+  clearErrors(f);
   try {
     const id = v('id') || makeId('link', '', Date.now());
     const prev = v('id') ? (await getDoc(doc(db, 'links', id))).data() : null;
@@ -269,6 +314,7 @@ async function loadExams() {
 async function editExam(e = null) {
   const f = $('#exam-form');
   f.reset();
+  clearErrors(f);
   f.elements.id.value = e?.id || '';
   f.elements.title.value = e?.title_bn || '';
   for (const c of f.querySelectorAll('[name=batch]')) c.checked = (e?.batchIds || []).includes(c.value);
@@ -301,7 +347,8 @@ async function saveExam(ev) {
     durationMin: Number(f.elements.duration.value), questions: readQuestions(),
   };
   const errs = checkExam(data);
-  if (errs.length) { say(errs.join('। '), 'warn'); return; }
+  if (errs.length) { showErrors(f, errs); return; }
+  clearErrors(f);
   const id = f.elements.id.value || `ex-${Date.now().toString(36)}`;
   try {
     if (f.elements.id.value) {

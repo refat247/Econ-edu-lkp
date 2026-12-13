@@ -82,6 +82,6 @@ test('dark theme: home and article stay readable', async ({ page }) => {
     const s = getComputedStyle(document.body);
     return [s.color, s.backgroundColor];
   });
-  expect(bg).toBe('rgb(18, 22, 21)');
+  expect(bg).toBe('rgb(20, 24, 29)'); // notebook dark paper #14181d (2026-12-14 04:57 Asia/Dhaka)
   expect(fg).toBe('rgb(232, 236, 233)');
 });

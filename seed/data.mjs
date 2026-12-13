@@ -202,6 +202,13 @@ export function buildSeed(now = new Date()) {
   };
   const scores = [];
   for (const u of [...GROUPS.paidHscY2, ...GROUPS.expiredHscY2]) scores.push(submitted('ex-released', u, 5 * MIN, true));
+  // Group খ C1 (Claude · claude-opus-5-5 · 2026-12-14 03:50 Asia/Dhaka): student01 left the last question blank, so the
+  // result page shows all three labels (সঠিক / ভুল / উত্তর দেওয়া হয়নি). The random sequence above is unchanged.
+  {
+    const a = attempts[`ex-released_${sid(1)}`];
+    if (a.answers.q10 === examKeys['ex-released'].answers.q10) { a.score -= 1; a.correctCount -= 1; scores[0] -= 1; }
+    delete a.answers.q10;
+  }
   exams['ex-released'].stats = { avg: Math.round((scores.reduce((a, b) => a + b, 0) / scores.length) * 10) / 10, count: scores.length };
   for (const u of GROUPS.paidHscY2.slice(0, 9)) submitted('ex-closed', u, 10 * MIN, false);
   // timed-out attempt: started, never submitted
