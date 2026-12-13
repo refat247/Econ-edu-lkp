@@ -1,8 +1,9 @@
 > Writer: Claude · model claude-opus-5-5 · 2026-12-14 03:40 Asia/Dhaka · কারণ: owner-এর "হ্যাঁ" (2026-12-14 03:38) — group খ ও পরের সব code বদলের PASS/FAIL মাপকাঠি লেখা
+> Writer: Claude · model claude-opus-5-5 · 2026-12-14 03:48 Asia/Dhaka · কারণ: owner-এর "Rubric freeze করো (v1.0 FROZEN)" (2026-12-14 03:47) — B3-তে font-এর উৎসের শর্ত যোগ, version FROZEN
 
-# QUALITY RUBRIC — ECON-EDU-LKP (DRAFT v0.1, owner freeze বাকি)
+# QUALITY RUBRIC — ECON-EDU-LKP (v1.0 FROZEN)
 
-**Status:** DRAFT। Owner "freeze" বললে version `v1.0 FROZEN` হবে, তারপর সারি বদলাতে আবার owner-এর "হ্যাঁ" লাগবে।
+**Status:** v1.0 FROZEN — owner freeze করেছেন 2026-12-14 03:47 Asia/Dhaka। কোনো সারি বদলাতে আবার owner-এর "হ্যাঁ" লাগবে।
 **Baseline:** `main` `cc8cfc3` — unit 84/84, rules 66/66, e2e 32/32, data scan 0 (self-check, 2026-12-13)।
 **নিয়ম:** প্রতিটি সারি PASS না হলে কাজ "হয়েছে" বলা যাবে না। সব প্রমাণ self-check, যতক্ষণ না অন্য কেউ যাচাই করে।
 
@@ -22,7 +23,7 @@
 | --- | --- | --- | --- |
 | B1 | 360px ফোনে কিছু পাতার বাইরে যায় না | Playwright 360×740, সব ৯টি page | `scrollWidth <= 360` সব page-এ |
 | B2 | 320px ও 200% zoom-এ পড়া যায় | বিদ্যমান C14 test | সবুজ |
-| B3 | বাংলা লেখা ঠিক font-এ | computed `font-family` | body: Noto Sans Bengali; খ-তে শিরোনাম: নির্বাচিত serif, না পেলে sans fallback |
+| B3 | বাংলা লেখা ঠিক font-এ | computed `font-family` | body: Noto Sans Bengali; খ-তে শিরোনাম: নির্বাচিত serif, না পেলে sans fallback; serif font অবশ্যই self-hosted (`public/`) বা আগে থেকে অনুমোদিত domain-এর (D5 ভাঙবে না) |
 | B4 | body line-height | computed style | ≥ 1.65 (constitution) |
 | B5 | সংখ্যা এক ধরনের | চোখে দেখা + unit test | এক পাতায় বাংলা ও ইংরেজি অঙ্ক মেশানো নেই (যেমন "প্রশ্ন ০৯" বনাম "9") |
 

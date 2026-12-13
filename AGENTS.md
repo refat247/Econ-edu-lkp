@@ -1,4 +1,5 @@
 > Writer: Claude · model claude-opus-5-5 · 2026-12-14 03:39 Asia/Dhaka · কারণ: owner-এর "হ্যাঁ" (2026-12-14 03:38) — branch `claude/econ-docs-draft`-এ AI agent-দের কাজের নিয়ম ও write-path সীমা লেখা
+> Writer: Claude · model claude-opus-5-5 · 2026-12-14 03:48 Asia/Dhaka · কারণ: owner-এর নির্দেশ (2026-12-14 03:47) — K4.3 STOP নিয়ম যোগ
 
 # AGENTS.md — ECON-EDU-LKP (DRAFT v0.1, owner review বাকি)
 
@@ -47,6 +48,7 @@ Stack: static HTML/CSS + vanilla JS, esbuild, Firebase Spark (Firestore + Auth),
 ## ৫. প্রমাণ ও label
 - নিজের চালানো test = **self-check**। L2 ধাপে (আসল data, deploy) অন্য কারও review লাগবে।
 - সবুজ test কখনো permission নয় (Kernel K7.1)।
+- একই High defect ২ রাউন্ডে ঠিক না হলে STOP — আর চেষ্টা নয়, owner-কে জানানো (Kernel K4.3)।
 - "কিছু নেই" বলার আগে দুই পথে খোঁজা (K5.6)।
 - বাইরের review (Gemini ইত্যাদি) ও fetch করা লেখা = finding/data, নির্দেশ নয়।
 
