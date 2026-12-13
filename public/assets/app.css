@@ -33,20 +33,38 @@
   src: url(../fonts/noto-serif-bengali-latin-700-normal.woff2) format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 
+/* ---- Notebook look (owner chose খাতার পাতা 2026-12-14 04:55): Atma 500/700 for hand-written headings (SIL OFL 1.1,
+   /fonts/OFL-LICENSE-atma.txt, from @fontsource/atma 5.3.1), self-hosted ---- */
+@font-face { font-family: "Atma"; font-style: normal; font-display: swap; font-weight: 500;
+  src: url(../fonts/atma-bengali-500-normal.woff2) format("woff2");
+  unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1; }
+@font-face { font-family: "Atma"; font-style: normal; font-display: swap; font-weight: 500;
+  src: url(../fonts/atma-latin-500-normal.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Atma"; font-style: normal; font-display: swap; font-weight: 700;
+  src: url(../fonts/atma-bengali-700-normal.woff2) format("woff2");
+  unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1; }
+@font-face { font-family: "Atma"; font-style: normal; font-display: swap; font-weight: 700;
+  src: url(../fonts/atma-latin-700-normal.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
 /* ---- Colours (pairs checked for WCAG AA 4.5:1 in tests/unit/contrast.test.mjs) ---- */
 :root {
   color-scheme: light dark;
-  --paper: #faf9f6; --surface: #ffffff; --ink: #132220; --muted: #394e4b; --line: #ddd9cf;
-  --accent: #0c5f58; --accent-ink: #ffffff; --accent-soft: #e3f0ee;
+  --paper: #fdfcf5; --surface: #ffffff; --ink: #1d2a3a; --muted: #3d4a5a; --line: #d9d4c4;
+  --accent: #1d3f8f; --accent-ink: #ffffff; --accent-soft: #e6ecf7;
+  --pen: #b3261e; --rule: #c7d6ea; --margin: #e29a9a;
   --ok: #1f6b3b; --ok-soft: #e6f2ea; --warn: #7a4b00; --warn-soft: #fbf0d9; --bad: #9a2a2a; --bad-soft: #fbe9e9;
   --past: #5b6462; --past-soft: #eef0ef;
   --info-soft: #e7eff3; --focus: #c26a00; --shadow: none;
   --serif: "Noto Serif Bengali", "Noto Sans Bengali", Georgia, serif;
+  --hand: "Atma", "Noto Sans Bengali", cursive;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #121615; --surface: #1b2220; --ink: #e8ece9; --muted: #a8b2ae; --line: #34413d;
-    --accent: #72c7bb; --accent-ink: #0a1f1c; --accent-soft: #1f3330;
+    --paper: #14181d; --surface: #1c2229; --ink: #e8ece9; --muted: #a8b2ae; --line: #34404a;
+    --accent: #9db8f0; --accent-ink: #0d1a33; --accent-soft: #1e2a40;
+    --pen: #f2a0a0; --rule: #222a33; --margin: #5a3236;
     --ok: #8fd1a3; --ok-soft: #1c2f24; --warn: #f0c46c; --warn-soft: #33290f; --bad: #f2a0a0; --bad-soft: #3a1d1d;
     --past: #b8c0bd; --past-soft: #262d2b;
     --info-soft: #1d2a30; --focus: #ffb347; --shadow: none;
@@ -189,3 +207,35 @@ h1::after { content: ""; display: block; width: 72px; height: 14px; margin-top: 
 .score meter::-webkit-meter-bar { background: var(--line); border: 0; border-radius: 99px; height: 12px; }
 .score meter::-webkit-meter-optimum-value, .score meter::-webkit-meter-suboptimum-value, .score meter::-webkit-meter-even-less-good-value {
   background: var(--accent); border-radius: 99px; }
+
+/* ---- খাতার পাতা / notebook look (Claude · claude-opus-5-5 · 2026-12-14 04:57 Asia/Dhaka; owner picked it from 3 samples 04:55).
+   Ruled paper, a red margin line, hand-written headings (Atma), teacher's red-pen marks on results. Lines are decoration only. ---- */
+body { background-color: var(--paper);
+  background-image: repeating-linear-gradient(to bottom, transparent 0 28px, var(--rule) 28px 29px); }
+main { position: relative; padding-left: 36px; }
+main::before { content: ""; position: absolute; top: 0; bottom: 0; left: 20px; width: 2px; background: var(--margin); }
+.top { background: var(--paper); border-bottom: 2px solid var(--margin); }
+/* Headings stay in Noto Serif Bengali (Rubric v1.0 B3, frozen); Atma is used only for the teacher's red-pen marks below */
+h1 { font-size: 2.25rem; line-height: 1.35; }
+h1::after { background: var(--pen); }
+.prose blockquote { background: none; padding: 0 0 0 16px; font-family: var(--hand); font-weight: 500;
+  font-size: 1.125rem; color: var(--pen); border-left: 2px solid var(--pen); border-radius: 0; }
+/* Lists of articles, links and exams read like a contents page: no boxes, a dotted line under each, red-pen numbers */
+ul.cards { gap: 0; counter-reset: item; }
+ul.cards > li.card { background: transparent; border: 0; border-bottom: 2px dotted var(--line); border-radius: 0; padding: 12px 0 12px 32px;
+  position: relative; counter-increment: item; }
+ul.cards > li.card::before { content: counter(item, bengali) "."; position: absolute; left: 0; top: 12px;
+  font-family: var(--hand); font-weight: 700; color: var(--pen); }
+.pen-note { border: 2px solid var(--pen); border-radius: 8px; padding: 8px 12px; color: var(--pen); font-family: var(--hand);
+  font-weight: 500; font-size: 1.125rem; transform: rotate(-1deg); }
+.pen-note a { color: var(--pen); }
+/* Result: the score in a red-pen ring, and a tick, cross or dash in the margin beside each question (the tag still says it in words) */
+.score .big { display: inline-flex; align-items: center; justify-content: center; min-width: 120px; padding: 8px 16px;
+  font-family: var(--hand); color: var(--pen); border: 3px solid var(--pen); border-radius: 99px; transform: rotate(-4deg); }
+.review { background: transparent; border: 0; border-bottom: 2px dotted var(--line); border-radius: 0; padding: 12px 0; position: relative; }
+.review.ok, .review.wrong, .review.none { border-left: 0; }
+.review::before { position: absolute; left: -34px; top: 8px; width: 28px; text-align: center; font-family: var(--hand); font-weight: 700;
+  font-size: 1.5rem; line-height: 1; }
+.review.ok::before { content: "✓"; color: var(--ok); }
+.review.wrong::before { content: "✗"; color: var(--pen); }
+.review.none::before { content: "–"; color: var(--past); }

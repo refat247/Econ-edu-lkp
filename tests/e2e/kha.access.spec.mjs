@@ -87,3 +87,27 @@ test('C10 page title carries the demand-supply underline; result shows own score
   const score = Number([...shown.split('/')[0].trim()].map((c) => bn.indexOf(c)).join(''));
   await expect(bar).toHaveAttribute('value', String(score));
 });
+
+// Notebook look (Claude · claude-opus-5-5 · 2026-12-14 05:00 Asia/Dhaka; owner picked "খাতার পাতা" 04:55):
+// ruled paper, red margin line, red-pen marks drawn from the self-hosted Atma font, a mark beside each result question.
+test('notebook look: ruled page, margin line, red-pen marks on the result page', async ({ page }) => {
+  await page.goto('/index.html');
+  const home = await page.evaluate(() => ({
+    bg: getComputedStyle(document.body).backgroundImage,
+    margin: getComputedStyle(document.querySelector('main'), '::before').backgroundColor,
+    note: getComputedStyle(document.querySelector('.pen-note')).fontFamily,
+  }));
+  expect(home.bg).toContain('repeating-linear-gradient');
+  expect(home.margin).toBe('rgb(226, 154, 154)');
+  expect(home.note).toMatch(/^"?Atma/);
+  await login(page, 'student01@example.test');
+  await page.goto('/result.html?id=ex-released');
+  await page.getByTestId('verdict').first().waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  const marks = await page.evaluate(() => [...document.querySelectorAll('#review li')].map((li) =>
+    [li.dataset.state, getComputedStyle(li, '::before').content]));
+  const want = { ok: '"✓"', wrong: '"✗"', none: '"–"' };
+  expect(marks.length).toBe(10);
+  for (const [state, mark] of marks) expect(mark, state).toBe(want[state]);
+  expect(await page.evaluate(() => document.fonts.check('700 24px Atma', '✓ ৭'))).toBe(true);
+});

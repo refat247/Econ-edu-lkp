@@ -25,6 +25,8 @@ const pairs = [
   ['bad', 'bad-soft'], ['bad', 'surface'], ['ink', 'info-soft'], ['muted', 'accent-soft'],
   // group খ (Claude · claude-opus-5-5 · 2026-12-14 03:51 Asia/Dhaka): grey 'not answered' tag, ok tag on its soft fill
   ['past', 'past-soft'], ['past', 'surface'], ['ok', 'surface'], ['ink', 'bad-soft'],
+  // notebook look (2026-12-14 04:57 Asia/Dhaka): red pen on paper and on white, ticks on paper
+  ['pen', 'paper'], ['pen', 'surface'], ['ok', 'paper'], ['past', 'paper'],
 ];
 
 describe('colour contrast (WCAG AA 4.5:1)', () => {
@@ -41,11 +43,12 @@ describe('colour contrast (WCAG AA 4.5:1)', () => {
 describe('self-hosted font files', () => {
   it('every url() in app.css exists under public/', () => {
     const urls = [...css.matchAll(/url\(\.\.\/([^)]+)\)/g)].map((m) => m[1]);
-    expect(urls.length).toBe(8); // 6 sans + 2 serif (group খ, 2026-12-14)
+    expect(urls.length).toBe(12); // 6 sans + 2 serif (group খ) + 4 Atma (notebook look, 2026-12-14)
     for (const u of urls) expect(existsSync(`public/${u}`), u).toBe(true);
   });
   it('licence file ships with the fonts', () => {
     expect(readFileSync('public/fonts/OFL-LICENSE.txt', 'utf8')).toMatch(/SIL OPEN FONT LICENSE/i);
     expect(readFileSync('public/fonts/OFL-LICENSE-noto-serif-bengali.txt', 'utf8')).toMatch(/SIL OPEN FONT LICENSE/i);
+    expect(readFileSync('public/fonts/OFL-LICENSE-atma.txt', 'utf8')).toMatch(/SIL OPEN FONT LICENSE/i);
   });
 });
