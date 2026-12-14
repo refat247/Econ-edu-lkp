@@ -1,4 +1,4 @@
-// Writer: Claude · model claude-sonnet-5-5 · 2026-12-14 14:59 Asia/Dhaka · Reason: owner approved the real Firebase project economics-point (Spark, asia-south1); this is the public web config, not a secret.
+// Writer: Claude · model claude-sonnet-5-5 · 2026-12-14 20:59 Asia/Dhaka · Reason: owner approved the real Firebase project economics-point (Spark, asia-south1); this is the public web config, not a secret.
 export const firebaseConfig = {
   apiKey: 'AIzaSyA9FiLEUmmt4WBsl3Z-0oN9fwNBanCWwVM',
   authDomain: 'economics-point.firebaseapp.com',
