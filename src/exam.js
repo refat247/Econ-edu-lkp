@@ -3,10 +3,10 @@
 import { doc, getDoc, setDoc, updateDoc, collection, getDocs, serverTimestamp } from 'firebase/firestore';
 import { db } from './firebase.js';
 import { $, el, bnNum, fmtTime, toDate, isPaid, param, requireUser, setStatus, firebaseErrorBn } from './common.js';
-import { mergeAnswers, skewFromHeaders, saveDelay, canStillWrite, clockLeft } from './exam-logic.js';
+import { mergeAnswers, skewFromHeaders, saveDelay, canStillWrite, clockLeft, submitRetryDelay } from './exam-logic.js';
 // P7 fixes (Writer: Claude · claude-opus-5-5 · 2026-12-14 06:10 Asia/Dhaka · Reason: read-only review 2026-12-14 #3 #4 #9):
 // #3 a page opened before the start waits on the server clock and opens the start button by itself;
-// #4 last-2-minute answers save at once, a failed auto-submit tries again inside the grace, 'online' saves again;
+// #4 last-2-minute answers save after ~0.7 s, a failed auto-submit tries again (backoff, at most 5 times) inside the grace, 'online' saves again;
 // #9 saving stops once the rules can no longer accept it.
 
 const LETTERS = ['ক', 'খ', 'গ', 'ঘ'];
@@ -17,7 +17,7 @@ const GRACE_MS = 60 * 1000;
 let backupKey = '';
 
 let exam, attemptRef, answers = {}, deadline, skewMs = 0, saveTimer = null, submitted = false, questions = [];
-let submitting = false, submitWanted = false;
+let submitting = false, submitWanted = false, submitRetries = 0;
 
 // Same order for a student every time, different between students.
 function seededOrder(items, seedText) {
@@ -159,7 +159,7 @@ function choose(qId, k) {
   updateCount();
   $('#save-state').textContent = 'সংরক্ষণ বাকি…';
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(save, saveDelay(serverNow(), deadline, SAVE_DELAY_MS)); // #4: at once in the last 2 minutes
+  saveTimer = setTimeout(save, saveDelay(serverNow(), deadline, SAVE_DELAY_MS)); // #4: ~0.7 s in the last 2 minutes
 }
 
 async function save() {
@@ -215,10 +215,12 @@ async function submit(auto) {
     finished(auto ? 'সময় শেষ হওয়ায় আপনার উত্তর জমা হয়েছে।' : 'আপনার উত্তর জমা হয়েছে।');
   } catch (e) {
     $('#submit').disabled = false;
-    // #4: an automatic submit tries again while the rules can still accept it.
-    if (auto && canStillWrite(serverNow(), deadline, GRACE_MS)) {
+    // #4: an automatic submit tries again while the rules can still accept it (free tier: backoff, at most 5 times).
+    const wait = auto ? submitRetryDelay(submitRetries, serverNow(), deadline, GRACE_MS) : null;
+    if (wait != null) {
+      submitRetries += 1;
       setStatus('জমা হয়নি, আবার চেষ্টা হচ্ছে… page বন্ধ করবেন না।', 'warn');
-      setTimeout(() => submit(true), 3000);
+      setTimeout(() => submit(true), wait);
     } else {
       setStatus(`${firebaseErrorBn(e)} সময় পেরিয়ে গেলে শেষ সংরক্ষিত উত্তরই থাকবে।`, 'error');
     }
