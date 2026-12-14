@@ -46,6 +46,7 @@ for (const f of readdirSync(out).filter((n) => n.endsWith('.html'))) {
   html = html.replace(/(<main id="main"[^>]*>)/, `$1\n${banner}`);
   if (f === '404.html') {
     html = html.replaceAll('href="/assets/', `href="${base}assets/`)
+      .replaceAll('href="/favicon.svg"', `href="${base}favicon.svg"`)
       .replaceAll('href="/articles"', `href="${base}articles.html"`)
       .replaceAll('href="/links"', `href="${base}links.html"`)
       .replaceAll('href="/exams"', `href="${base}exams.html"`)
