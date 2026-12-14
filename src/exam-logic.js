@@ -33,3 +33,37 @@ export function examBackupKeys(keys, uid) {
   if (!uid) return [];
   return [...keys].filter((k) => typeof k === 'string' && k.startsWith('exam_') && k.endsWith(`_${uid}`));
 }
+
+// P7 (Writer: Claude · claude-opus-5-5 · 2026-12-14 06:10 Asia/Dhaka · Reason: read-only review 2026-12-14, findings #3 #4 #9)
+// Pure timing helpers for the exam page. All times are server-clock milliseconds.
+export const LAST_MINUTES_MS = 2 * 60 * 1000;
+
+// #4: in the last 2 minutes a chosen answer is saved after a much shorter wait than usual.
+// Free tier (Writer: Claude · claude-opus-5-5 · 2026-12-14 17:40 Asia/Dhaka · Reason: owner approved plan to stay on Spark):
+// ~700 ms, not 0, so quick changes of mind become one write. The phone backup still holds every answer.
+export const LAST_SAVE_DELAY_MS = 700;
+export function saveDelay(now, deadline, normalDelay, lastDelay = LAST_SAVE_DELAY_MS) {
+  return deadline - now <= LAST_MINUTES_MS ? Math.min(lastDelay, normalDelay) : normalDelay;
+}
+
+// Free tier: a failed automatic submit tries again after 3, 6, 12, 24, 48 s (at most 5 times),
+// and never past the moment the rules stop accepting it. null = stop trying.
+export const SUBMIT_RETRY_BASE_MS = 3000;
+export const SUBMIT_RETRY_MAX = 5;
+export function submitRetryDelay(attempt, now, deadline, grace) {
+  if (attempt >= SUBMIT_RETRY_MAX) return null;
+  const left = deadline + grace - now;
+  if (left <= 0) return null;
+  return Math.min(SUBMIT_RETRY_BASE_MS * 2 ** attempt, left);
+}
+
+// #4 #9: the rules accept a write until deadline + grace. After that, trying again is useless.
+export const canStillWrite = (now, deadline, grace) => now <= deadline + grace;
+
+// #3: "mm:ss" or "h:mm:ss" left until a moment (never negative).
+export function clockLeft(ms) {
+  const t = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60;
+  const p = (n) => String(n).padStart(2, '0');
+  return h ? `${h}:${p(m)}:${p(s)}` : `${p(m)}:${p(s)}`;
+}

@@ -3,7 +3,11 @@
 import { doc, getDoc, setDoc, updateDoc, collection, getDocs, serverTimestamp } from 'firebase/firestore';
 import { db } from './firebase.js';
 import { $, el, bnNum, fmtTime, toDate, isPaid, param, requireUser, setStatus, firebaseErrorBn } from './common.js';
-import { mergeAnswers, skewFromHeaders } from './exam-logic.js';
+import { mergeAnswers, skewFromHeaders, saveDelay, canStillWrite, clockLeft, submitRetryDelay } from './exam-logic.js';
+// P7 fixes (Writer: Claude · claude-opus-5-5 · 2026-12-14 06:10 Asia/Dhaka · Reason: read-only review 2026-12-14 #3 #4 #9):
+// #3 a page opened before the start waits on the server clock and opens the start button by itself;
+// #4 last-2-minute answers save after ~0.7 s, a failed auto-submit tries again (backoff, at most 5 times) inside the grace, 'online' saves again;
+// #9 saving stops once the rules can no longer accept it.
 
 const LETTERS = ['ক', 'খ', 'গ', 'ঘ'];
 const SAVE_DELAY_MS = 2500;
@@ -13,6 +17,7 @@ const GRACE_MS = 60 * 1000;
 let backupKey = '';
 
 let exam, attemptRef, answers = {}, deadline, skewMs = 0, saveTimer = null, submitted = false, questions = [];
+let submitting = false, submitWanted = false, submitRetries = 0;
 
 // Same order for a student every time, different between students.
 function seededOrder(items, seedText) {
@@ -46,6 +51,19 @@ function clearBackup() {
   try { localStorage.removeItem(backupKey); } catch { /* ignore */ }
 }
 
+// #3: show a live countdown until the start moment (server clock), then resolve.
+function waitUntil(start) {
+  return new Promise((resolve) => {
+    const step = () => {
+      const left = start.getTime() - serverNow();
+      if (left <= 0) { setStatus(''); resolve(); return; }
+      setStatus(`পরীক্ষা শুরু হবে ${fmtTime(start)}। আর ${bnNum(clockLeft(left))} বাকি। এই page খোলা রাখুন, সময় হলে "শুরু করুন" নিজেই আসবে।`);
+      setTimeout(step, Math.min(1000, left));
+    };
+    step();
+  });
+}
+
 function show(section) {
   for (const s of ['#intro', '#paper', '#done']) $(s).hidden = s !== section;
 }
@@ -62,17 +80,17 @@ async function main() {
     const start = toDate(exam.startAt), end = toDate(exam.endAt);
     $('#meta').textContent = `${bnNum(exam.questionCount)}টি প্রশ্ন · ${bnNum(exam.durationMin)} মিনিট · শেষ ${fmtTime(end)}`;
 
-    const aSnap = await getDoc(attemptRef);
+    const [aSnap, sk] = await Promise.all([getDoc(attemptRef), measureSkew()]);
+    skewMs = sk; // #3: server clock before the start too, not only after a reload
     if (aSnap.exists()) {
       const a = aSnap.data();
       if (a.status === 'submitted') return finished('আপনার উত্তর আগেই জমা হয়েছে।');
-      skewMs = await measureSkew();
       return resume(a, user.uid, id);
     }
-    const now = new Date();
-    if (now < start) return setStatus(`পরীক্ষা শুরু হবে ${fmtTime(start)}।`);
-    if (now > end) return setStatus('এই পরীক্ষার সময় শেষ।');
-    if (!isPaid(profile)) return setStatus('পরীক্ষার access এখন চালু নেই। শিক্ষকের সাথে কথা বলুন।', 'warn');
+    // #3: a page opened early counts down and opens the start button by itself (no reload needed).
+    if (serverNow() < start.getTime()) await waitUntil(start);
+    if (serverNow() > end.getTime()) return setStatus('এই পরীক্ষার সময় শেষ।');
+    if (!isPaid(profile, new Date(serverNow()))) return setStatus('পরীক্ষার access এখন চালু নেই। শিক্ষকের সাথে কথা বলুন।', 'warn');
 
     show('#intro');
     $('#start').addEventListener('click', async () => {
@@ -108,6 +126,11 @@ async function resume(a, uid, id) {
   answers = mergeAnswers(a.answers, readBackup(), questions.map((q) => q.id));
   renderPaper();
   show('#paper');
+  // #4: when the connection comes back, send what is waiting (a wanted submit first).
+  window.addEventListener('online', () => {
+    if (submitted) return;
+    if (submitWanted) submit(true); else save();
+  });
   if (Object.keys(answers).some((q) => answers[q] !== (a.answers || {})[q])) {
     $('#save-state').textContent = 'এই phone-এ রাখা উত্তর ফিরিয়ে আনা হয়েছে, সংরক্ষণ হচ্ছে…';
     saveTimer = setTimeout(save, 0);
@@ -136,15 +159,21 @@ function choose(qId, k) {
   updateCount();
   $('#save-state').textContent = 'সংরক্ষণ বাকি…';
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(save, SAVE_DELAY_MS);
+  saveTimer = setTimeout(save, saveDelay(serverNow(), deadline, SAVE_DELAY_MS)); // #4: ~0.7 s in the last 2 minutes
 }
 
 async function save() {
-  if (submitted) return;
+  if (submitted || submitting) return;
+  if (!canStillWrite(serverNow(), deadline, GRACE_MS)) { // #9: the rules would refuse it now
+    $('#save-state').textContent = 'সময় শেষ, আর সংরক্ষণ হবে না';
+    return;
+  }
+  if (!navigator.onLine) $('#save-state').textContent = 'Internet নেই; এই phone-এ রাখা আছে, সংযোগ ফিরলে সংরক্ষণ হবে';
   try {
     await updateDoc(attemptRef, { answers });
     $('#save-state').textContent = 'সংরক্ষিত';
   } catch (e) {
+    if (!canStillWrite(serverNow(), deadline, GRACE_MS)) { $('#save-state').textContent = 'সময় শেষ, আর সংরক্ষণ হবে না'; return; }
     $('#save-state').textContent = 'সংরক্ষণ হয়নি, আবার চেষ্টা হবে';
     saveTimer = setTimeout(save, SAVE_DELAY_MS * 2);
   }
@@ -164,15 +193,21 @@ function tick() {
 }
 
 async function submit(auto) {
-  if (submitted) return;
+  if (submitted || submitting) return;
   if (!auto) {
     const missing = questions.length - Object.keys(answers).length;
     const msg = missing > 0 ? `${bnNum(missing)}টি প্রশ্নের উত্তর দেননি। তবু জমা দেবেন?` : 'উত্তর জমা দেবেন? জমা দিলে আর বদলানো যাবে না।';
     if (!window.confirm(msg)) return;
   }
+  submitting = true;
+  submitWanted = true;
   clearTimeout(saveTimer);
   $('#submit').disabled = true;
   setStatus(auto ? 'সময় শেষ, উত্তর জমা হচ্ছে…' : 'জমা হচ্ছে…');
+  // #4: offline, the Firestore SDK keeps the write waiting instead of failing; say so clearly.
+  const slow = setTimeout(() => {
+    if (!submitted) setStatus(`Internet নেই মনে হচ্ছে। সংযোগ ফিরলেই উত্তর জমা হবে${auto ? '; সময় শেষের ১ মিনিটের মধ্যে ফিরতে হবে' : ''}। Page বন্ধ করবেন না।`, 'warn');
+  }, 5000);
   try {
     await updateDoc(attemptRef, { answers, status: 'submitted', submittedAt: serverTimestamp() });
     submitted = true;
@@ -180,7 +215,18 @@ async function submit(auto) {
     finished(auto ? 'সময় শেষ হওয়ায় আপনার উত্তর জমা হয়েছে।' : 'আপনার উত্তর জমা হয়েছে।');
   } catch (e) {
     $('#submit').disabled = false;
-    setStatus(`${firebaseErrorBn(e)} সময় পেরিয়ে গেলে শেষ সংরক্ষিত উত্তরই থাকবে।`, 'error');
+    // #4: an automatic submit tries again while the rules can still accept it (free tier: backoff, at most 5 times).
+    const wait = auto ? submitRetryDelay(submitRetries, serverNow(), deadline, GRACE_MS) : null;
+    if (wait != null) {
+      submitRetries += 1;
+      setStatus('জমা হয়নি, আবার চেষ্টা হচ্ছে… page বন্ধ করবেন না।', 'warn');
+      setTimeout(() => submit(true), wait);
+    } else {
+      setStatus(`${firebaseErrorBn(e)} সময় পেরিয়ে গেলে শেষ সংরক্ষিত উত্তরই থাকবে।`, 'error');
+    }
+  } finally {
+    clearTimeout(slow);
+    submitting = false;
   }
 }
 

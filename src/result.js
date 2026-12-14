@@ -9,8 +9,13 @@ const VERDICT = { ok: 'সঠিক', wrong: 'ভুল', none: 'উত্তর
 async function main() {
   const { user } = await requireUser();
   const id = param('id');
+  // P7 #8 (Writer: Claude · claude-opus-5-5 · 2026-12-14 06:10 Asia/Dhaka · Reason: read-only review 2026-12-14):
+  // a wrong link or a missing answer key gets its own clear Bangla message instead of a crash.
+  if (!id || !/^[A-Za-z0-9-]{1,80}$/.test(id)) { setStatus('পরীক্ষাটি খুঁজে পাওয়া যায়নি। "আমার পরীক্ষা" থেকে আবার খুলুন।', 'warn'); return; }
   try {
-    const exam = (await getDoc(doc(db, 'exams', id))).data();
+    const eSnap = await getDoc(doc(db, 'exams', id));
+    if (!eSnap.exists()) { setStatus('পরীক্ষাটি খুঁজে পাওয়া যায়নি। "আমার পরীক্ষা" থেকে আবার খুলুন।', 'warn'); return; }
+    const exam = eSnap.data();
     $('#title').textContent = exam.title_bn;
     if (exam.status !== 'released') { setStatus('ফল এখনো প্রকাশ হয়নি। শিক্ষক প্রকাশ করলে এখানে দেখা যাবে।'); return; }
     const aSnap = await getDoc(doc(db, 'attempts', `${id}_${user.uid}`));
@@ -22,13 +27,15 @@ async function main() {
       // Group খ C10 moment (Claude · claude-opus-5-5 · 2026-12-14 04:19 Asia/Dhaka): own score as a short bar
       a.score == null ? null : el('meter', { min: '0', max: String(total), value: String(Math.max(0, a.score)),
         'aria-label': `আপনার নম্বর ${bnNum(a.score)}, মোট ${bnNum(total)}`, 'data-testid': 'score-bar' }),
-      exam.stats ? el('p', { 'data-testid': 'batch-avg' }, `ব্যাচের গড়: ${bnNum(exam.stats.avg)} (${bnNum(exam.stats.count)} জন)`) : null,
+      // P7 #11: an exam can be shared by several batches, so this is the exam's average, not one batch's.
+      exam.stats ? el('p', { 'data-testid': 'batch-avg' }, `এই পরীক্ষার গড়: ${bnNum(exam.stats.avg)} (${bnNum(exam.stats.count)} জন)`) : null,
     );
     const [keySnap, qSnap] = await Promise.all([
       getDoc(doc(db, 'examKeys', id)),
       getDocs(collection(db, 'exams', id, 'questions')),
     ]);
     const key = keySnap.data();
+    if (!key?.answers) { $('#review').replaceChildren(el('li', { class: 'muted' }, 'সঠিক উত্তরের তালিকা এখনো পাওয়া যায়নি। শিক্ষকের সাথে কথা বলুন।')); return; }
     const qs = qSnap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((x, y) => x.order - y.order);
     $('#review').replaceChildren(...qs.map((q) => {
       const mine = a.answers?.[q.id];

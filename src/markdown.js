@@ -13,7 +13,9 @@ export function safeUrl(raw) {
 
 export function parseInline(text) {
   const out = [];
-  const re = /\*\*([^*]+)\*\*|\*([^*]+)\*|\[([^\]]+)\]\(([^)\s]+)\)/g;
+  // P7 #10 (Writer: Claude · claude-opus-5-5 · 2026-12-14 06:10 Asia/Dhaka · Reason: read-only review 2026-12-14):
+  // a link address may hold one level of balanced brackets, e.g. https://en.wikipedia.org/wiki/Demand_(economics)
+  const re = /\*\*([^*]+)\*\*|\*([^*]+)\*|\[([^\]]+)\]\(((?:[^()\s]|\([^()\s]*\))+)\)/g;
   let last = 0;
   let m;
   while ((m = re.exec(text))) {
