@@ -64,6 +64,16 @@ const pad = (n) => String(n).padStart(2, '0');
 const toInput = toDhakaInput;
 const fromInput = fromDhakaInput;
 const field = (label, control) => el('label', {}, el('span', {}, label), control);
+// P7 #5 (Writer: Claude · claude-opus-5-5 · 2026-12-14 06:10 Asia/Dhaka · Reason: read-only review 2026-12-14):
+// one tap = one write. A second tap while a form is saving is ignored and its submit button stays off.
+async function once(form, work) {
+  if (form.dataset.busy === 'yes') return;
+  const btn = form.querySelector('button[type=submit]');
+  form.dataset.busy = 'yes';
+  if (btn) btn.disabled = true;
+  try { await work(); } finally { form.dataset.busy = ''; if (btn) btn.disabled = false; }
+}
+const onSubmitOnce = (form, handler) => form.addEventListener('submit', (ev) => { ev.preventDefault(); once(form, () => handler(ev)); });
 const select = (name, options, value) => el('select', { name }, ...Object.entries(options).map(([v, t]) => el('option', { value: v, selected: v === value }, t)));
 
 // ---------------- tabs ----------------
@@ -123,8 +133,7 @@ function paymentForm(u) {
     field('কত মাসের জন্য', select('months', Object.fromEntries(Array.from({ length: 12 }, (_, i) => i + 1).map((m) => [String(m), `${bnNum(m)} মাস`])), '1')),
     field('নোট (ইচ্ছা হলে)', el('input', { name: 'note', maxlength: '200' })),
     el('button', { class: 'btn primary', type: 'submit' }, 'জমা লিখুন'));
-  f.addEventListener('submit', async (ev) => {
-    ev.preventDefault();
+  onSubmitOnce(f, async () => {
     const fd = new FormData(f);
     const p = { amountBDT: Number(String(fd.get('amount')).trim()), method: fd.get('method'), refLast4: normRef(fd.get('ref')), months: Number(fd.get('months')) };
     const errs = checkPayment(p);
@@ -432,9 +441,9 @@ async function release(e, btn) {
     $('#new-link').addEventListener('click', () => editLink());
     $('#new-exam').addEventListener('click', () => editExam());
     $('#add-question').addEventListener('click', () => { $('#questions-edit').append(questionBox()); renumber(); });
-    $('#article-form').addEventListener('submit', saveArticle);
-    $('#link-form').addEventListener('submit', saveLink);
-    $('#exam-form').addEventListener('submit', saveExam);
+    onSubmitOnce($('#article-form'), saveArticle);
+    onSubmitOnce($('#link-form'), saveLink);
+    onSubmitOnce($('#exam-form'), saveExam);
     $('#preview').addEventListener('click', () => $('#article-preview').replaceChildren(renderMarkdown($('#article-form').elements.body.value)));
     for (const c of document.querySelectorAll('[data-cancel]')) c.addEventListener('click', () => { $(`#${c.dataset.cancel}`).hidden = true; });
     openTab(['students', 'content', 'exams'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'students');
