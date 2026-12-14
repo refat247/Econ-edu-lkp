@@ -117,7 +117,10 @@ describe('US1 acceptance 2 — start, autosave, submit, lock', () => {
     const uid = GROUPS.paidHscY2[10];
     const db = as(env, uid);
     await assertSucceeds(start(db, uid));
-    await assertFails(db.doc(`attempts/ex-live_${uid}`).update({ status: 'submitted', submittedAt: new Date() }));
+    // CI fix (Claude · claude-opus-5-5 · 2026-12-14 15:10 Asia/Dhaka): a client "now" can land in the same
+    // millisecond as the server's request.time on a fast runner and pass the rule, so the fake time is clearly off.
+    await assertFails(db.doc(`attempts/ex-live_${uid}`).update({ status: 'submitted', submittedAt: new Date(Date.now() - 60_000) }));
+    await assertFails(db.doc(`attempts/ex-live_${uid}`).update({ status: 'submitted', submittedAt: new Date(Date.now() + 60_000) }));
   });
 });
 
