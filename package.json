@@ -11,7 +11,9 @@
     "seed": "firebase emulators:exec --only firestore,auth --project demo-econ-lkp \"node seed/seed.mjs\"",
     "build": "esbuild src/login.js src/exams.js src/exam.js src/result.js src/home.js src/articles.js src/article.js src/links.js src/admin.js --bundle --format=esm --splitting --minify --sourcemap --target=es2020 --outdir=public/assets --chunk-names=chunk-[hash]",
     "test:e2e": "npm run build && firebase emulators:exec --only firestore,auth --project demo-econ-lkp \"node seed/seed.mjs && playwright test\"",
-    "seo": "node scripts/build-seo.mjs"
+    "seo": "node scripts/build-seo.mjs",
+    "build:pages": "node scripts/build-pages-demo.mjs",
+    "test:pages": "PAGES_BASE=/Econ-edu-lkp/ npm run build:pages && playwright test -c playwright.pages.config.mjs"
   },
   "license": "UNLICENSED",
   "devDependencies": {
